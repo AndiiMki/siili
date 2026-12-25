@@ -1,37 +1,64 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Siilin sanaseikkailu</title>
-<meta name="claude:search" content="Lasten englannin kielisovellus, jonka käyttöliittymä on suomeksi. Pelaaja valitsee luokan tai tekee tasotestin ja etenee siilin kanssa aihe kerrallaan: uusia sanoja, kuuntelua, lauseita, kirjoittamista ja kertausta. Edistyminen näkyy prosentteina, ja tutut aiheet voi ohittaa testillä.">
+<meta name="claude:search" content="Lasten englannin kielisovellus, jonka käyttöliittymä on suomeksi. Metsäisellä etusivulla jatketaan peliä, aloitetaan alusta tai valitaan taso. Pelaaja etenee siilin kanssa kaksi aihetta kerrallaan, ja kokeen läpäisy avaa seuraavat aiheet. Sanoja, kuuntelua, tarinoita ja kirjoittamista 3.–6. luokan aiheista, ja pisteillä siilille ostetaan vaatteita englanniksi.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#2b8a5d">
 <style>
-:root{--bg:#fff8ec;--fg:#2d2a4a;--card:#fff;--line:#e8ddc8;--go:#2b8a5d;--hi:#ffcf4d;--bad:#ffe0d6;--ok:#d9f5e4}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1b2e;--fg:#f4f1ff;--card:#2b2842;--line:#45406a;--bad:#5a3030;--ok:#1f4d39;--hi:#8a6d10}}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.4 ui-rounded,"Nunito",system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:16px;text-align:center;overflow-x:clip}
-h1{font-size:26px;margin:4px 0 10px}p{margin:10px 0}
-button{font:inherit;font-weight:700;color:var(--fg);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px;cursor:pointer;min-height:52px}
-button:disabled{opacity:.45;cursor:default}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>*,.lv>*{min-width:0;overflow-wrap:anywhere}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#f1f7f2,#10231d);--fg:light-dark(#143329,#eaf5ee);--mut:light-dark(#4c6a5e,#a9c4b8);--card:light-dark(#fff,#1a352c);--line:light-dark(#cfe0d5,#34574a);
+--go:light-dark(#1c7550,#238a60);--god:light-dark(#125239,#145c3f);--now:light-dark(#ffcb3d,#8a6a0c);--ok:light-dark(#cdeed9,#1f5a42);--bad:light-dark(#ffd9cf,#6a3328);
+--sky1:light-dark(#8fd3e6,#0b1a33);--sky2:light-dark(#e2f5ee,#28506b);--sun:light-dark(#ffd75a,#f3efd2);--h1:light-dark(#a9d8b8,#1d4a4a);--h2:light-dark(#6dba8a,#17403a);--h3:light-dark(#3c9466,#12352c);--tr:light-dark(#2a7a54,#0f2d25);--path:light-dark(#f3dfae,#5a5a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:16px;text-align:center}
+h1,h2,h3,button{font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;line-height:1.15}
+h1{font-size:32px;margin:14px 0 8px}h2{font-size:26px;margin:18px 0 12px}p{margin:10px 0}
+button{font-size:19px;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:52px;overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+button:disabled{cursor:default;color:var(--mut)}
+small{font:400 15px/1.35 system-ui,sans-serif;color:var(--mut)}
+.go{background:var(--go);color:#fff;border-color:var(--go);box-shadow:0 4px 0 var(--god);font-size:22px;min-height:62px}.go small{color:#fff}
+.go,.wide{width:100%;margin-top:14px;display:block}
+.plain{border-color:transparent;background:none;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.big{font-size:52px;display:block}
-.ok{background:var(--ok);border-color:var(--go)}.bad{background:var(--bad)}.sel{background:var(--hi)}
-.go{background:var(--go);color:#fff;border-color:#1c6342}.go,.wide{width:100%;margin-top:12px}
+.big{font-size:52px;line-height:1.25;display:block}
+.ok{background:var(--ok)!important;border-color:var(--go)!important}.bad{background:var(--bad)}.sel{background:var(--now)}
 .words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:66px;margin:10px 0}
 .line{border-bottom:3px dashed var(--line);padding-bottom:8px}
-.top{display:flex;justify-content:space-around;font-weight:700}
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;margin:12px 0}
-.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--go);border-radius:9px}
-.row{display:flex;justify-content:space-between;gap:8px;text-align:left}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:14px;margin-top:12px}
-.node{width:64px;height:64px;border-radius:50%;padding:0;font-size:26px;display:block;margin:0 auto 4px}
-.done{background:var(--ok);border-color:var(--go)}.now{background:var(--hi)}
-.list button{width:100%;margin-bottom:10px;text-align:left}
-small{font-weight:400}
-input{font:inherit;font-size:24px;text-align:center;width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);margin-top:12px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--go);border-radius:7px}
+.list{display:grid;gap:10px;margin-top:14px}.list button{width:100%;text-align:left}
+.stat{font-weight:600;color:var(--mut);font-size:16px}
+/* Etusivu */
+.scene{position:relative;overflow:hidden;margin:-16px calc(50% - 50vw) 0;height:min(50vh,390px);min-height:270px;background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.scene svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
+.scene h1{position:relative;margin:0;padding:26px 16px 0;font-size:clamp(36px,10vw,46px);line-height:1;color:var(--fg)}
+/* Siilin kauppa ja tarinat */
+.meadow{background:linear-gradient(var(--sky1),var(--sky2) 72%,var(--h3) 72.5%);border-radius:20px;padding:8px;margin:10px 0;overflow:hidden}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:10px 0}
+.says{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-bottom:12px}.says .bubble{margin:0;flex:1;font-size:19px}
+.says.other{flex-direction:row-reverse}.face{flex:none;width:52px;font-size:42px;line-height:1;text-align:center;padding-top:6px}
+.tools{display:flex;gap:8px;margin-top:6px}.tools button{min-height:44px;font-size:16px;padding:6px 12px}
+.quiz{border:3px solid var(--now);border-radius:18px;padding:12px;margin-bottom:12px;background:var(--card)}
+/* Polku */
+.trail{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none}
+.stop{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.stop.on{border-color:var(--go);border-width:3px}.stop.off{opacity:.62}
+.stop>button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;text-align:left;font:700 20px/1.2 "Baloo 2",system-ui,sans-serif}
+.stop>button:focus-visible{outline:3px solid var(--now);border-radius:8px}.stop>button:disabled{cursor:default}
+.ic{font-size:30px;flex:none;width:38px;text-align:center}.end{margin-left:auto;flex:none;font:600 16px system-ui,sans-serif;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:14px;margin-top:10px;text-align:center}
+.node{width:60px;height:60px;border-radius:50%;padding:0;font-size:24px;display:block;margin:0 auto 4px}
+.node.now{background:var(--now);border-color:var(--now)}
+.stars{color:light-dark(#b27a00,#ffcb3d);letter-spacing:1px}
+.wrongs{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 32px;margin:14px 0}
+input{font:inherit;font-size:24px;text-align:center;width:100%;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"></main>
 <script>
 // Aiheet: p = luokka (0 = alku), w = sanat [englanti, suomi, kuva], s = lauseet [englanti, suomi, harhauttavat sanat],
@@ -288,95 +315,561 @@ const U=[
 ];
 
 // Luokat: d = vaikeus 1–5
-const C=[{p:0,d:1,i:'🌱',n:'Alku',t:'Ei tarvitse osata vielä mitään'},{p:3,d:2,i:'🌿',n:'3. luokka',t:'Tuttuja sanoja ja lyhyitä lauseita'},
- {p:4,d:3,i:'🌳',n:'4. luokka',t:'Kellonajat, kuukaudet ja kirjoittamista'},{p:5,d:4,i:'🏔️',n:'5. luokka',t:'Pidempiä lauseita ja mennyt aika'},{p:6,d:5,i:'🚀',n:'6. luokka',t:'Kokonaisten lauseiden kirjoittamista'}];
-const LN=[['🐾','Sanat 1'],['🐾','Sanat 2'],['💬','Lauseet'],['🎒','Kertaus']],GOAL=30,KEY='siili-v1';
-let S={stars:{},streak:0,day:''};
+const C=[{p:0,d:1,n:'Alku',t:'Ei tarvitse osata vielä mitään'},{p:3,d:2,n:'3. luokka',t:'Tuttuja sanoja ja lyhyitä lauseita'},
+ {p:4,d:3,n:'4. luokka',t:'Kellonajat, kuukaudet ja kirjoittamista'},{p:5,d:4,n:'5. luokka',t:'Pidempiä lauseita ja mennyt aika'},{p:6,d:5,n:'6. luokka',t:'Kokonaisten lauseiden kirjoittamista'}];
+const LN=['Sanat 1','Sanat 2','Lauseet','Kertaus'],KEY='siili-v1';
+const fresh=()=>({stars:{},done:{},exam:{},xp:0,xpDay:{},mem:{},own:[],wear:{},spent:0,story:{}});
+let S={stars:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 // Ensimmäisen version tähdet muutetaan pisteiksi
 if(!S.done){S.done={};S.xp=Object.values(S.stars).reduce((a,b)=>a+b,0)*10}
-S.xp=S.xp||0;S.hard=S.hard||{};S.xpDay=S.xpDay||{};
+S.xp=S.xp||0;S.xpDay=S.xpDay||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function say(t,pitch=1){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.8;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}}
 function el(tag,html,cls,fn){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
 const bar=(v,m,l)=>`<div class="bar" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${m?100*v/m:0}%"></i></div>`;
 const day=d=>d.toLocaleDateString('sv');
-const yesterday=()=>{const y=new Date();y.setDate(y.getDate()-1);return day(y)};
 const norm=t=>t.toLowerCase().replace(/[’'`´]/g,'').replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
 let L=null;
 
-// ---- Eteneminen
+// ---- Eteneminen: kaksi aihetta ja koe muodostavat ryhmän. Pariton viimeinen aihe liittyy edelliseen ryhmään.
 const cls=p=>C.find(c=>c.p===p),units=p=>U.filter(u=>u.p===p),unit=k=>U.find(u=>u.k===k);
+const GR={};
+for(const c of C){const a=units(c.p),g=[];for(let i=0;i<a.length;i+=2)g.push(a.slice(i,i+2));if(g.length>1&&g[g.length-1].length===1)g[g.length-2].push(...g.pop());GR[c.p]=g}
+const groupOf=u=>GR[u.p].find(g=>g.includes(u)),ek=g=>'koe-'+g[0].k;
 const id=(u,l)=>u.k+'-'+l;
 const cnt=u=>LN.filter((_,l)=>S.done[id(u,l)]).length,full=u=>cnt(u)===4;
-const isOpen=u=>{const a=units(u.p),i=a.indexOf(u);return i===0||full(a[i-1])||cnt(u)>0};
-const sum=a=>a.reduce((n,u)=>n+cnt(u),0);
+// Ennen kokeita pelatut ryhmät, joista on jo jatkettu eteenpäin, merkitään läpäistyiksi
+if(!S.exam){S.exam={};for(const c of C)GR[c.p].forEach((g,i,a)=>{if(g.every(full)&&(i+1<a.length?a[i+1].some(cnt):S.c>c.p))S.exam[ek(g)]=1})}
+const passed=g=>!!S.exam[ek(g)];
+const openG=g=>{const a=GR[g[0].p],i=a.indexOf(g);return i===0||passed(a[i-1])||g.some(cnt)};
+const isOpen=u=>{const g=groupOf(u),i=g.indexOf(u);return i===0?openG(g):full(g[i-1])||cnt(u)>0};
+const doneIn=p=>units(p).reduce((n,u)=>n+cnt(u),0)+GR[p].filter(passed).length,sizeIn=p=>units(p).length*4+GR[p].length;
 const pct=(a,b)=>!b||!a?0:Math.max(1,Math.floor(100*a/b));
-const classPct=p=>pct(sum(units(p)),units(p).length*4);
+const classPct=p=>pct(doneIn(p),sizeIn(p));
 // Ohitettuja luokkia ei lasketa mukaan kokonaisuuteen, mutta niissä tehdyt oppitunnit lasketaan
-function total(){const d=sum(U),t=U.filter(u=>u.p>=S.from).length*4+sum(U.filter(u=>u.p<S.from));return [d,t]}
+const total=()=>C.reduce(([a,b],{p})=>[a+doneIn(p),b+(p>=S.from?sizeIn(p):doneIn(p))],[0,0]);
+const aim=p=>{const g=GR[p].find(g=>!passed(g));if(!g)return null;return g.find(u=>!full(u))||g[g.length-1]};
 function advance(){
- const later=[S.c,...C.map(c=>c.p).filter(p=>p>S.c),...C.map(c=>c.p).filter(p=>p>=S.from&&p<S.c)];
- for(const p of later){const u=units(p).find(u=>!full(u));if(u){S.c=p;S.u=u.k;save();return}}
+ const ps=C.map(c=>c.p);
+ for(const p of [S.c,...ps.filter(p=>p>S.c),...ps.filter(p=>p>=S.from&&p<S.c)]){const u=aim(p);if(u){S.c=p;S.u=u.k;save();return true}}
+ return false;
 }
-function begin(p){S.from=p;S.c=p;const u=units(p).find(u=>!full(u))||units(p)[0];S.u=u.k;save();home()}
+function begin(p){S.from=p;S.c=p;S.u=(aim(p)||units(p)[0]).k;save();home()}
+const started=()=>S.from!==undefined&&!!unit(S.u);
 const paint=()=>{L=null;app.innerHTML='';window.scrollTo(0,0)};
 
-// ---- Näkymät
-function welcome(){
- paint();
- app.append(el('span','🦔','big'),el('h1','Mistä aloitetaan?'),el('p',Object.keys(S.done).length?'Pisteet ja tehdyt oppitunnit ovat tallessa.':'Valitse luokka tai tee pieni testi.'));
- app.append(el('button','🎯 En tiedä, testaa taitoni','go',levelTest));
- const l=el('div','','list');l.style.marginTop='16px';
- for(const c of C)l.append(el('button',`${c.i} ${c.n}<br><small>${c.t}</small>`,'',()=>begin(c.p)));
- app.append(l,el('p','<small>Luokkaa voi vaihtaa myöhemmin milloin vain.</small>'));
+// ---- Siili ja metsä
+const hog=(()=>{
+ const sp=(R,r,n,c)=>{const p=[];for(let i=0;i<=2*n;i++){const t=Math.PI*(1.02+i/(2*n)),q=i%2?R:r;p.push((45+q*Math.cos(t)).toFixed(1)+','+(60+q*Math.sin(t)).toFixed(1))}return `<polygon fill="${c}" points="${p.join(' ')} 75,74 9,74"/>`};
+ return `<g>${sp(47,36,9,'#5c3a28')}${sp(38,29,8,'#85583c')}<ellipse cx="24" cy="77" rx="7" ry="5" fill="#e0aa78"/><ellipse cx="55" cy="77" rx="7" ry="5" fill="#e0aa78"/><ellipse cx="42" cy="66" rx="32" ry="12" fill="#f7dcb4"/><path d="M11 69a32 12 0 0 0 62 0a40 9 0 0 1-62 0z" fill="#e6bf8f"/><ellipse cx="68" cy="60" rx="19" ry="16.5" fill="#f7dcb4"/><path d="M72 45Q86 54 97 63Q86 72 72 76z" fill="#f7dcb4"/><circle cx="95" cy="63" r="4.3" fill="#2d2a4a"/><ellipse cx="73" cy="55.5" rx="3.2" ry="3.9" fill="#2d2a4a"/><circle cx="74.2" cy="54.2" r="1.2" fill="#fff"/><ellipse cx="70" cy="66" rx="4" ry="2.6" fill="#f4a08c"/><path d="M80 68Q84 71 88 68" fill="none" stroke="#8a4f35" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="55" cy="50" rx="6" ry="6.5" fill="#e0aa78"/></g>`;
+})();
+const spruce=(x,y,h,c)=>`<path fill="${c}" d="M${x} ${y-h}l${h*.2} ${h*.36}h${-h*.08}l${h*.17} ${h*.28}h${-h*.09}l${h*.16} ${h*.28}h${-h*.72}l${h*.16} ${-h*.28}h${-h*.09}l${h*.17} ${-h*.28}h${-h*.08}z"/><rect x="${x-h*.035}" y="${y-h*.09}" width="${h*.07}" height="${h*.1}" fill="#5c3a28"/>`;
+const scene=()=>`<div class="scene"><svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<circle cx="392" cy="128" r="30" fill="var(--sun)"/><path d="M-1500 236Q-200 150 0 214T250 196T480 210T2000 190V360H-1500z" fill="var(--h1)"/>
+${[-420,-350,-290,-210,-150,-90,-30,30,66,410,446,520,590,650,730,800,880].map((x,i)=>spruce(x,232+i%3*5,70+i%4*12,'var(--h2)')).join('')}
+<path d="M-1500 262Q-100 206 130 240T480 236T2000 250V360H-1500z" fill="var(--h2)"/>
+${[-380,-300,-200,-110,4,52,440,500,600,700,790,870].map((x,i)=>spruce(x,280+i%2*8,112+i%3*16,'var(--tr)')).join('')}
+<path d="M-1500 292Q0 250 240 276T2000 270V360H-1500z" fill="var(--h3)"/>
+<path d="M292 268Q230 280 262 296T170 360H350Q372 322 330 300T308 268z" fill="var(--path)"/>
+<ellipse cx="236" cy="336" rx="84" ry="9" fill="#0003"/><g transform="translate(140 166) scale(2.05)">${dressed()}</g>
+<g transform="translate(398 292)"><path d="M-7 0h14l4 34h-22z" fill="#fbf1de"/><path d="M2 0h5l4 34h-7z" fill="#e6d3b4"/><path d="M-28 4Q-24-26 0-26T28 4Q0 12-28 4z" fill="#d9412d"/><path d="M8-25Q26-18 28 4Q18 7 10 8Q18-8 8-25z" fill="#b22f1f"/><circle cx="-10" cy="-9" r="5" fill="#fff"/><circle cx="5" cy="-15" r="4" fill="#fff"/><circle cx="8" cy="-1" r="3.4" fill="#fff"/></g></svg>
+<h1>Siilin<br>sanaseikkailu</h1></div>`;
+
+// ---- Muisti: opitut sanat palaavat 3, 7, 30 ja 90 päivän päästä
+const INT=[3,7,30,90],WORDS={};
+for(const u of U)for(const x of u.w)WORDS[x[0]]={x,pool:u.w};
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
+const learn=(x,b=0)=>{if(!S.mem[x[0]])S.mem[x[0]]={b,d:inDays(INT[b])}};
+const forget=x=>{if(WORDS[x[0]])S.mem[x[0]]={b:0,d:inDays(1)}};
+const recall=x=>{const m=S.mem[x[0]];if(m){m.b=Math.min(3,m.b+1);m.d=inDays(INT[m.b])}};
+const due=()=>{const t=day(new Date());return Object.keys(S.mem).filter(w=>WORDS[w]&&S.mem[w].d<=t).sort((a,b)=>S.mem[a].d<S.mem[b].d?-1:1)};
+if(!S.mem){
+ // Ennen kertausta opitut sanat jaetaan kahdelle viikolle, etteivät ne tule kaikki kerralla
+ S.mem={};let i=0;for(const u of U)for(const l of [0,1])if(S.done[id(u,l)])for(const x of u.w.slice(l*3,l*3+3))S.mem[x[0]]={b:0,d:inDays(1+i++%14)};
+ for(const w in S.hard||{})if(WORDS[w])S.mem[w]={b:0,d:inDays(0)};delete S.hard;
 }
-function home(){
+const ask=(w,type)=>({type,...WORDS[w],rev:1});
+function review(){
+ const d=cls(S.c).d,q=due().slice(0,8).map(w=>{const b=S.mem[w].b;return ask(w,b>1&&d>1?'type':b===1?'listen':'word')});
+ if(!q.length)return home();
+ L={v:6,rev:true,ws:[],q,i:0,miss:0,n:q.length};show();
+}
+
+// ---- Siilin tavarat: slot = paikka, vain yksi kerrallaan. ask = siilin toive.
+const boot2=(x,c,w)=>`<path d="M${x-6} 68h12v9q7 0 7 6H${x-6}z" fill="${c}"/><path d="M${x-6} 81h19v2.5H${x-6}z" fill="#0004"/>${w?`<circle cx="${x-2}" cy="86" r="2.8" fill="#2d2a4a"/><circle cx="${x+9}" cy="86" r="2.8" fill="#2d2a4a"/>`:''}`;
+const IT=[
+{k:'cap',en:'red cap',fi:'punainen lippis',c:30,slot:'head',vb:'48 24 52 28',ask:['Let us play baseball! The sun is in my eyes.','Pelataan pesäpalloa! Aurinko paistaa silmiini.'],svg:`<g transform="rotate(5 68 45)"><path d="M53 47Q53 29 68 29Q83 29 83 47z" fill="#e2452f"/><path d="M68 29Q83 29 83 47H74Q76 36 68 29z" fill="#b5301f"/><path d="M80 41Q95 41 97 47Q88 49 78 47z" fill="#b5301f"/><circle cx="68" cy="29" r="2" fill="#b5301f"/></g>`},
+{k:'glasses',en:'round glasses',fi:'pyöreät silmälasit',c:30,slot:'face',vb:'56 44 42 24',ask:['I want to read a book, but I cannot see the letters.','Haluan lukea kirjaa, mutta en näe kirjaimia.'],svg:`<g fill="#ffffff66" stroke="#2456a6" stroke-width="2"><circle cx="73" cy="55.5" r="7.2"/><circle cx="88.500" cy="56.500" r="5"/><path d="M80 55q2-2 3.600 0M66 54L58 51" fill="none"/></g>`},
+{k:'scarf',en:'green scarf',fi:'vihreä huivi',c:40,slot:'neck',vb:'36 54 44 38',ask:['It is winter and my neck is cold.','On talvi ja kaulaani palelee.'],svg:`<path d="M52 74L41 86L50 90L61 79z" fill="#1f7a4d"/><path d="M48 57Q50 76 76 75L77 81.500Q46 86 42 62z" fill="#35a86d"/><path d="M47 72l6-4M55 79l4-5M65 81l2-5" stroke="#d6f3e2" stroke-width="2"/>`},
+{k:'boots',en:'yellow boots',fi:'keltaiset saappaat',c:40,slot:'feet',vb:'14 62 58 24',ask:['Look at the water! I want to jump in it.','Katso vettä! Haluan hypätä siihen.'],svg:boot2(24,'#f7b81f')+boot2(55,'#f7b81f')},
+{k:'ladybird',en:'little ladybird',fi:'pieni leppäkerttu',c:50,slot:'pal',vb:'22 4 28 22',ask:['I miss my small red friend with black spots.','Ikävöin pientä punaista ystävääni, jolla on mustia pilkkuja.'],svg:`<circle cx="43" cy="16" r="4" fill="#2d2a4a"/><path d="M27 21a9 9 0 0 1 17 0z" fill="#e2452f"/><path d="M35.500 11.500V21" stroke="#2d2a4a" stroke-width="1.200"/><circle cx="31.500" cy="17.500" r="1.500" fill="#2d2a4a"/><circle cx="39" cy="17" r="1.500" fill="#2d2a4a"/>`},
+{k:'woolly',en:'blue woolly hat',fi:'sininen pipo',c:50,slot:'head',vb:'48 14 42 38',ask:['It is snowing! My head is cold.','Sataa lunta! Päätäni palelee.'],svg:`<path d="M53 45Q53 25 68 25Q83 25 83 45z" fill="#3b7fd1"/><path d="M68 25Q83 25 83 45H75Q77 33 68 25z" fill="#2b62a8"/><rect x="50.500" y="41" width="35" height="7.500" rx="3.700" fill="#dcecff"/><circle cx="68" cy="23" r="5.500" fill="#dcecff"/>`},
+{k:'bowtie',en:'purple bow tie',fi:'violetti rusetti',c:50,slot:'neck',vb:'48 66 34 22',ask:['I am going to a concert. I want to look very smart.','Olen menossa konserttiin. Haluan näyttää tosi hienolta.'],svg:`<path d="M65 78L52 71V86z" fill="#8a4fc4"/><path d="M65 78L78 71V86z" fill="#6d38a5"/><circle cx="65" cy="78" r="3.400" fill="#c9a2ec"/>`},
+{k:'balloon',en:'red balloon',fi:'punainen ilmapallo',c:60,slot:'up',vb:'-10 -36 40 64',ask:['I want something round. It can fly!','Haluan jotain pyöreää. Se osaa lentää!'],svg:`<path d="M20 48Q4 26 8-5" fill="none" stroke="#6b7a86" stroke-width="1.200"/><ellipse cx="8" cy="-19" rx="12" ry="14" fill="#e2452f"/><path d="M8-5l-3 4h6z" fill="#b5301f"/><ellipse cx="4" cy="-24" rx="3" ry="4.500" fill="#fff8"/>`},
+{k:'sunglasses',en:'black sunglasses',fi:'mustat aurinkolasit',c:60,slot:'face',vb:'56 44 42 24',ask:['The sun is so bright today!','Aurinko paistaa tänään niin kirkkaasti!'],svg:`<path d="M65 50h16q0 12-8 12t-8-12zM83.500 51h11q0 10-5.500 10t-5.500-10z" fill="#23202f"/><path d="M80 51h5M66 52L57 50" stroke="#23202f" stroke-width="2.200"/><path d="M68 53l4 0" stroke="#fff9" stroke-width="1.600" stroke-linecap="round"/>`},
+{k:'party',en:'party hat',fi:'juhlahattu',c:70,slot:'head',vb:'48 8 40 42',ask:['It is my birthday! Where is the cake?','On syntymäpäiväni! Missä kakku on?'],svg:`<path d="M56 46L68 17L80 46Q68 50 56 46z" fill="#ff7eb0"/><path d="M68 17L80 46Q76 47.500 71 48z" fill="#db5890"/><circle cx="64" cy="40" r="2" fill="#ffe27a"/><circle cx="70" cy="32" r="2" fill="#ffe27a"/><circle cx="74" cy="42" r="2" fill="#ffe27a"/><circle cx="68" cy="16" r="4" fill="#ffe27a"/>`},
+{k:'backpack',en:'orange backpack',fi:'oranssi reppu',c:80,slot:'back',vb:'2 26 40 46',ask:['I am going to school. Where do I put my books?','Olen menossa kouluun. Mihin laitan kirjani?'],svg:`<g transform="rotate(-10 22 48)"><path d="M16 34q6-7 12 0" fill="none" stroke="#a84c0c" stroke-width="2.500"/><rect x="8" y="33" width="28" height="32" rx="8" fill="#f08a24"/><path d="M28 33a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8z" fill="#cf6c12"/><rect x="12" y="49" width="19" height="12" rx="3.500" fill="#ffb566"/><path d="M8 44h28" stroke="#a84c0c" stroke-width="1.600"/></g>`},
+{k:'snail',en:'slow snail',fi:'hidas etana',c:80,slot:'pal',vb:'-30 60 36 26',ask:['I want to walk with a friend, but not too fast.','Haluan kävellä ystävän kanssa, mutta en liian nopeasti.'],svg:`<path d="M-27 83Q-25 78-16 78H-6Q0 78 0 68" fill="none" stroke="#d9b36c" stroke-width="6" stroke-linecap="round"/><path d="M-1 66l-2-5M2 66l2-5" stroke="#d9b36c" stroke-width="1.500"/><circle cx="-14" cy="72" r="9" fill="#a35fc0"/><path d="M-14 72a3 3 0 1 1 3 3a6 6 0 1 1 3-8" fill="none" stroke="#e5c5f3" stroke-width="1.800"/><circle cx="1.500" cy="68" r="1" fill="#2d2a4a"/>`},
+{k:'umbrella',en:'yellow umbrella',fi:'keltainen sateenvarjo',c:100,slot:'up',vb:'6 -34 88 66',ask:['Oh no, it is raining!','Voi ei, sataa!'],svg:`<path d="M50 40V-28" stroke="#7a4a2a" stroke-width="2.600"/><path d="M8 5Q12-27 50-27Q88-27 92 5Q81-3 71 5Q61-3 50 5Q39-3 29 5Q19-3 8 5z" fill="#ffcb3d"/><path d="M50-27Q88-27 92 5Q81-3 71 5Q70-16 50-27z" fill="#e5a817"/>`},
+{k:'skates',en:'pink roller skates',fi:'pinkit rullaluistimet',c:120,slot:'feet',vb:'14 62 58 28',ask:['I want to go very fast on my feet!','Haluan päästä jaloillani tosi kovaa!'],svg:boot2(24,'#ff7eb0',1)+boot2(55,'#ff7eb0',1)},
+{k:'tophat',en:'tall black hat',fi:'korkea musta hattu',c:150,slot:'head',vb:'46 12 44 40',ask:['I am a magician! Can you see the rabbit?','Olen taikuri! Näetkö jäniksen?'],svg:`<path d="M57 45L55 18Q68 14 81 18L79 45z" fill="#2f2b45"/><path d="M72 15.500Q78 16 81 18L79 45H71z" fill="#1d1a2e"/><path d="M56.500 38h23l-.400 6h-22z" fill="#e2452f"/><ellipse cx="68" cy="46" rx="19" ry="3.800" fill="#2f2b45"/>`},
+{k:'crown',en:'golden crown',fi:'kultainen kruunu',c:200,slot:'head',vb:'46 18 44 32',ask:['Today I am the king of the forest!','Tänään olen metsän kuningas!'],svg:`<path d="M54 47L51 27L61 37L68 22L75 37L85 27L82 47Q68 51 54 47z" fill="#ffcb3d"/><path d="M68 22L75 37L85 27L82 47Q77 48.500 72 49z" fill="#e5a817"/><circle cx="68" cy="42" r="2.800" fill="#e2452f"/><circle cx="59" cy="42" r="2" fill="#3b7fd1"/><circle cx="77" cy="42" r="2" fill="#3b7fd1"/>`}
+];
+const item=k=>IT.find(i=>i.k===k),icon=(i,h=64)=>`<svg viewBox="${i.vb}" height="${h}" style="max-width:100%;display:block;margin:0 auto 6px" aria-hidden="true">${i.svg}</svg>`;
+S.own=S.own||[];S.wear=S.wear||{};S.spent=S.spent||0;S.story=S.story||{};
+const cash=()=>S.xp-S.spent;
+const dressed=(w=S.wear)=>{const f=s=>w[s]?item(w[s]).svg:'';return f('up')+hog+['back','feet','neck','face','head','pal'].map(f).join('')};
+const hogPic=(w=150,wear=S.wear)=>`<svg viewBox="${wear.up?'-30 -36 142 128':wear.pal==='snail'?'-30 8 142 84':'-3 8 105 84'}" width="${wear.up||wear.pal==='snail'?w*1.25:w}" aria-hidden="true" style="display:block;margin:8px auto;max-width:100%">${dressed(wear)}</svg>`;
+const enSay=t=>`<span lang="en">${t}</span>`;
+function shop(){
  paint();
- const now=day(new Date()),streak=(S.day===now||S.day===yesterday())?S.streak:0,today=S.xpDay.d===now?S.xpDay.n:0;
- const u=unit(S.u),c=cls(u.p),us=units(u.p),[a,b]=total();
- app.innerHTML=`<h1>🦔 Siilin sanaseikkailu</h1><div class="top"><span>🔥 Putki ${streak}</span><span>🌰 ${S.xp}</span><span>🎯 ${Math.min(today,GOAL)}/${GOAL}${today>=GOAL?' ✅':''}</span></div>
- <div class="card"><div class="row"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}
- <div class="row"><span>${c.i} ${c.n}</span><span>${classPct(u.p)} %</span></div>${bar(sum(us),us.length*4,c.n)}</div>`;
- const box=el('div',`<small>Aihe ${us.indexOf(u)+1}/${us.length}</small><br><span class="big">${u.i}</span><b style="font-size:22px">${u.n}</b>`,'card'),st=el('div','','steps');
- let cur=-1;
- LN.forEach(([ic,nm],l)=>{
-  const n=S.done[id(u,l)]||0,ok=!l||S.done[id(u,l-1)]||n;if(ok&&!n&&cur<0)cur=l;
-  const d=el('div',''),x=el('button',ok?ic:'🔒','node'+(n?' done':l===cur?' now':''),()=>start(u.k,l));
-  x.disabled=!ok;x.setAttribute('aria-label',nm+(ok?'':', lukittu'));d.append(x,el('div',`${nm}<br>${'⭐'.repeat(n)||'&nbsp;'}`));st.append(d);
+ const top=back('Takaisin',started()?home:front);top.append(el('span',`${cash()} pistettä`,'stat'));app.append(top,el('h1','Siilin kauppa'));
+ app.append(el('div',hogPic(200),'meadow'));
+ app.append(el('button','Siilin toive: mitä se tarvitsee?','wide',wish));
+ const g=el('div','','grid');g.style.marginTop='14px';
+ for(const i of IT){
+  const own=S.own.includes(i.k),on=S.wear[i.slot]===i.k,lack=i.c-cash();
+  const b=el('button',`${icon(i)}${enSay(i.en)}<br><small>${on?'Päällä':own?'Omistat tämän':lack>0?`${i.c} pistettä, puuttuu ${lack}`:`${i.c} pistettä`}</small>`,on?'ok':'',()=>{
+   if(own){if(on)delete S.wear[i.slot];else S.wear[i.slot]=i.k;save();const y=scrollY;shop();window.scrollTo(0,y);say(on?`Take off the ${i.en}`:`Put on the ${i.en}`)}else look(i.k);
+  });
+  g.append(b);
+ }
+ app.append(g);
+}
+function look(k){
+ const i=item(k),lack=i.c-cash();paint();
+ app.append(back('Kauppa',shop),el('div',hogPic(200,{...S.wear,[i.slot]:k}),'meadow'),el('h1',enSay(i.en)),el('p',i.fi),el('button','🔊 Kuuntele','',()=>say(i.en)));
+ if(lack>0)app.append(el('p',`Hinta on ${i.c} pistettä. Sinulta puuttuu vielä ${lack}.`));
+ else app.append(el('button',`Osta: ${i.c} pistettä`,'go',()=>buy(k)),el('p','<small>Kaupassa pyydetään englanniksi.</small>'));
+ say(i.en);
+}
+function buy(k){
+ const i=item(k),d=started()?cls(S.c).d:1,pool=IT.map(o=>[o.en,o.fi,icon(o)]),x=pool[IT.indexOf(i)];
+ const s=[[`Can I have the ${i.en} please`,`Saisinko tämän: ${i.fi}`,['has','a']],[`I would like the ${i.en} please`,`Haluaisin tämän: ${i.fi}`,['likes','am']]][Math.random()*2|0];
+ L={v:6,buy:k,ws:pool,q:d<2?[{type:'teach',x},{type:'word',x,n:3}]:[{type:'teach',x},{type:'build',x:s}],i:0,miss:0};show();
+}
+// Parit, jotka voisivat molemmat sopia samaan toiveeseen: ei näytetä yhtä aikaa
+const CLASH=['cap sunglasses','umbrella boots','umbrella cap','umbrella woolly','umbrella tophat','party balloon','bowtie tophat','bowtie crown','bowtie party','backpack glasses','woolly scarf'];
+const clash=(a,b)=>CLASH.includes(a+' '+b)||CLASH.includes(b+' '+a);
+function wish(){
+ const own=mix(IT.filter(i=>S.own.includes(i.k))),rest=mix(IT.filter(i=>!S.own.includes(i.k))),i=Math.random()<.6&&own[0]||mix(IT)[0];
+ // Vaihtoehdoiksi eri paikkoihin kuuluvia tavaroita, jotta vain yksi sopii toiveeseen
+ const opts=[i];for(const o of mix([...own,...rest]))if(opts.length<4&&!opts.some(p=>p.slot===o.slot)&&!clash(i.k,o.k))opts.push(o);
+ paint();app.append(back('Kauppa',shop),el('div',hogPic(160,{...S.wear,[i.slot]:''}),'meadow'));
+ const fi=el('p',i.ask[1]);fi.hidden=S.c>0;
+ const box=el('div',`<b style="font-size:21px">${enSay(i.ask[0])}</b>`,'bubble');app.append(box,fi);
+ const r=el('div','','grid');r.append(el('button','🔊 Kuuntele','',()=>say(i.ask[0],1.3)),el('button','Suomeksi','',()=>{fi.hidden=!fi.hidden}));app.append(r,el('h3','Mitä siili tarvitsee?'));
+ const fb=el('p','&nbsp;');fb.setAttribute('aria-live','polite');const g=el('div','','grid');let done=false;
+ for(const o of mix(opts)){const b=el('button',icon(o)+enSay(o.en),'',()=>{
+  if(done)return;if(o!==i){b.className='bad';b.disabled=true;fb.textContent='Ei tätä. Kuuntele toive uudestaan!';say(o.en);return}
+  done=true;b.className='ok';say(`Thank you! I love my ${i.en}.`,1.3);
+  app.querySelector('.meadow').innerHTML=hogPic(160,{...S.wear,[i.slot]:i.k});fb.innerHTML=enSay('<b>Thank you!</b>');more.hidden=false;window.scrollTo({top:0,behavior:'smooth'});
+ });if(o===i)b.dataset.good=1;g.append(b)}
+ const more=el('button','Uusi toive','go',wish);more.hidden=true;app.append(g,fb,more);say(i.ask[0],1.3);
+}
+
+// ---- Tarinat
+const WHO={h:['Nuppu',null,1.3],r:['Bella','🐰',1.5],f:['Felix','🦊',1.05],b:['Otto','🐻',.6],o:['Olive','🦉',.85]};
+const T={
+hei:{t:"Punainen hattu",l:[
+ ["h", "Hello!", "Hei!"],
+ ["r", "Hello, my friend!", "Hei, ystäväni!"],
+ ["h", "Look! A red hat.", "Katso! Punainen hattu."],
+ ["r", "My hat is blue.", "Minun hattuni on sininen."],
+ ["?", "Minkä värinen jäniksen hattu on?", "sininen", "punainen", "vihreä"],
+ ["f", "Hello! The red hat is my hat!", "Hei! Punainen hattu on minun hattuni!"],
+ ["h", "Yes! Here you are.", "Kyllä! Ole hyvä."],
+ ["f", "Thank you! Good night!", "Kiitos! Hyvää yötä!"],
+ ["?", "Kenen punainen hattu on?", "ketun", "siilin", "jäniksen"]]},
+numerot:{t:"Montako lintua?",l:[
+ ["h", "One bird, two birds, three birds!", "Yksi lintu, kaksi lintua, kolme lintua!"],
+ ["r", "I see a cat.", "Näen kissan."],
+ ["h", "Oh no! A cat!", "Voi ei! Kissa!"],
+ ["r", "Now I see one bird.", "Nyt näen yhden linnun."],
+ ["?", "Montako lintua on jäljellä?", "yksi", "kolme", "viisi"],
+ ["h", "The cat is very small.", "Kissa on hyvin pieni."],
+ ["r", "Yes! It is my cat.", "Kyllä! Se on minun kissani."],
+ ["?", "Kenen kissa on?", "jäniksen", "siilin", "lintujen"]]},
+lelut:{t:"Kadonnut nalle",l:[
+ ["b", "I am sad.", "Olen surullinen."],
+ ["h", "Why are you sad?", "Miksi olet surullinen?"],
+ ["b", "Where is my teddy bear?", "Missä minun nalleni on?"],
+ ["?", "Miksi karhu on surullinen?", "Nalle on kadoksissa", "Leija on rikki", "Sillä on nälkä"],
+ ["h", "Is it in the tree?", "Onko se puussa?"],
+ ["b", "No. I see a kite in the tree.", "Ei. Näen puussa leijan."],
+ ["h", "Look! It is behind the flower!", "Katso! Se on kukan takana!"],
+ ["b", "My teddy bear! I am happy!", "Minun nalleni! Olen iloinen!"],
+ ["?", "Missä nalle oli?", "kukan takana", "puussa", "vuorella"]]},
+perhe:{t:"Isoäidin kassi",l:[
+ ["r", "My grandmother is here!", "Isoäitini on täällä!"],
+ ["h", "Hello! What is in the bag?", "Hei! Mitä kassissa on?"],
+ ["r", "Bread, cheese and five apples.", "Leipää, juustoa ja viisi omenaa."],
+ ["?", "Mitä kassissa ei ole?", "maitoa", "juustoa", "omenoita"],
+ ["h", "I like apples!", "Pidän omenoista!"],
+ ["r", "My brother likes apples too.", "Veljenikin pitää omenoista."],
+ ["h", "Where are the apples now?", "Missä omenat ovat nyt?"],
+ ["r", "Look at my brother. His mouth is full!", "Katso veljeäni. Hänen suunsa on täynnä!"],
+ ["?", "Kuka söi omenat?", "jäniksen veli", "isoäiti", "siili"]]},
+luvut3:{t:"Uusi opettaja",l:[
+ ["o", "Good morning! I am your new teacher.", "Hyvää huomenta! Olen uusi opettajasi."],
+ ["h", "Good morning!", "Hyvää huomenta!"],
+ ["o", "How old are you?", "Kuinka vanha olet?"],
+ ["h", "I am seven years old.", "Olen seitsemänvuotias."],
+ ["?", "Kuinka vanha siili on?", "seitsemän", "kuusi", "yksitoista"],
+ ["o", "Where is your pencil?", "Missä kynäsi on?"],
+ ["h", "It is in my bag.", "Se on laukussani."],
+ ["h", "Oh no! I have eleven apples and no pencil!", "Voi ei! Minulla on yksitoista omenaa eikä yhtään kynää!"],
+ ["?", "Montako omenaa laukussa on?", "yksitoista", "kaksitoista", "seitsemän"]]},
+koti:{t:"Missä avain on?",l:[
+ ["h", "Where is my key?", "Missä avaimeni on?"],
+ ["f", "Is it on the chair?", "Onko se tuolilla?"],
+ ["h", "No. There is a book on the chair.", "Ei. Tuolilla on kirja."],
+ ["f", "Is it under the sofa?", "Onko se sohvan alla?"],
+ ["h", "No. There is a cat under the sofa!", "Ei. Sohvan alla on kissa!"],
+ ["?", "Mitä sohvan alla on?", "kissa", "kirja", "avain"],
+ ["f", "Look at the door!", "Katso ovea!"],
+ ["h", "Oh! The key is in the door!", "Oi! Avain on ovessa!"],
+ ["?", "Missä avain oli?", "ovessa", "tuolilla", "sängyssä"]]},
+keho:{t:"Kuka on nopein?",l:[
+ ["r", "I have big feet. I am very fast!", "Minulla on isot jalat. Olen hyvin nopea!"],
+ ["h", "I have small feet. I am slow.", "Minulla on pienet jalat. Olen hidas."],
+ ["?", "Kummalla on isot jalat?", "jäniksellä", "siilillä", "molemmilla"],
+ ["r", "One, two, three, run!", "Yksi, kaksi, kolme, juokse!"],
+ ["h", "Look! There is a bird on your nose!", "Katso! Nenälläsi on lintu!"],
+ ["r", "On my nose? Where?", "Nenälläni? Missä?"],
+ ["h", "Bye! I am first!", "Heippa! Olen ensimmäinen!"],
+ ["?", "Miksi siili voitti?", "Jänis pysähtyi", "Siili on nopeampi", "Jänis nukahti"]]},
+verbit3:{t:"Junalla vai pyörällä?",l:[
+ ["b", "I want to sleep.", "Haluan nukkua."],
+ ["h", "No, let us go! The train is fast.", "Ei, mennään! Juna on nopea."],
+ ["b", "Can I eat on the train?", "Saanko syödä junassa?"],
+ ["h", "Yes, you can eat and drink.", "Kyllä, saat syödä ja juoda."],
+ ["?", "Mitä junassa saa tehdä?", "syödä ja juoda", "hypätä", "pelata jalkapalloa"],
+ ["b", "Good! Where is the train?", "Hyvä! Missä juna on?"],
+ ["h", "Oh no! The train is gone.", "Voi ei! Juna lähti jo."],
+ ["b", "We can go by bike. But first I eat!", "Voimme mennä pyörällä. Mutta ensin minä syön!"],
+ ["?", "Millä he lähtevät?", "pyörällä", "junalla", "bussilla"]]},
+saa3:{t:"Rannalle!",l:[
+ ["f", "It is hot and sunny today.", "Tänään on kuuma ja aurinkoista."],
+ ["h", "Let us go to the beach!", "Mennään rannalle!"],
+ ["f", "Yes! I have a ball.", "Joo! Minulla on pallo."],
+ ["?", "Minne he menevät?", "rannalle", "elokuviin", "eläintarhaan"],
+ ["h", "Oh no. Now it is rainy.", "Voi ei. Nyt on sateista."],
+ ["f", "And windy! Where is my ball?", "Ja tuulista! Missä palloni on?"],
+ ["h", "Let us go to the cinema.", "Mennään elokuviin."],
+ ["?", "Miksi he eivät jää rannalle?", "Alkoi sataa", "Oli liian kuuma", "Ranta oli kiinni"]]},
+viikko:{t:"Väärä päivä",l:[
+ ["h", "Good morning, Otto! It is half past seven.", "Hyvää huomenta, Otto! Kello on puoli kahdeksan."],
+ ["b", "Why are you here?", "Miksi olet täällä?"],
+ ["h", "School starts at eight o'clock!", "Koulu alkaa kello kahdeksan!"],
+ ["?", "Mihin aikaan koulu alkaa?", "kello kahdeksan", "puoli kahdeksan", "kello seitsemän"],
+ ["b", "What day is it today?", "Mikä päivä tänään on?"],
+ ["h", "It is Monday.", "On maanantai."],
+ ["b", "No, it is Saturday!", "Ei, on lauantai!"],
+ ["h", "Oh! Good night, Otto.", "Ai! Hyvää yötä, Otto."],
+ ["?", "Mikä päivä oikeasti on?", "lauantai", "maanantai", "perjantai"]]},
+paiva:{t:"Karhun aamiainen",l:[
+ ["h", "It is March. Where is Otto?", "On maaliskuu. Missä Otto on?"],
+ ["r", "He is sleeping. He sleeps all winter.", "Hän nukkuu. Hän nukkuu koko talven."],
+ ["?", "Mikä kuukausi on?", "maaliskuu", "toukokuu", "tammikuu"],
+ ["h", "Otto! It is morning!", "Otto! On aamu!"],
+ ["b", "Is it time for breakfast?", "Onko aamiaisen aika?"],
+ ["h", "Yes. What do you want for breakfast?", "Kyllä. Mitä haluat aamiaiseksi?"],
+ ["b", "Breakfast, lunch and dinner, please!", "Aamiaisen, lounaan ja päivällisen, kiitos!"],
+ ["?", "Mitä karhu haluaa?", "päivän kaikki ateriat", "vain aamiaisen", "nukkua lisää"]]},
+kk2:{t:"Paras vuodenaika",l:[
+ ["o", "Which season do you like best?", "Mistä vuodenajasta pidätte eniten?"],
+ ["r", "I like summer. We swim in July.", "Pidän kesästä. Uimme heinäkuussa."],
+ ["f", "I like autumn. The leaves are red in October.", "Pidän syksystä. Lehdet ovat punaisia lokakuussa."],
+ ["?", "Mistä vuodenajasta kettu pitää?", "syksystä", "kesästä", "keväästä"],
+ ["b", "I like winter best.", "Minä pidän eniten talvesta."],
+ ["o", "Why? It is so cold!", "Miksi? Silloin on niin kylmä!"],
+ ["b", "I do not know. I always sleep in winter.", "En tiedä. Minä nukun aina talvella."],
+ ["?", "Mitä karhu tekee talvella?", "nukkuu", "ui", "hiihtää"]]},
+luvut4:{t:"Lampaita sängyssä",l:[
+ ["h", "I cannot sleep.", "En saa unta."],
+ ["o", "Count the sheep!", "Laske lampaita!"],
+ ["h", "One, two, three, thirty, fifty ...", "Yksi, kaksi, kolme, kolmekymmentä, viisikymmentä ..."],
+ ["o", "Are you tired now?", "Väsyttääkö sinua nyt?"],
+ ["h", "No! Now I have a hundred sheep in my house!", "Ei! Nyt minulla on talossani sata lammasta!"],
+ ["?", "Montako lammasta talossa on?", "sata", "viisikymmentä", "tuhat"],
+ ["o", "Who is at the door?", "Kuka ovella on?"],
+ ["h", "It is the farmer. He cannot sleep. He has no sheep!", "Se on maanviljelijä. Hän ei saa unta. Hänellä ei ole yhtään lammasta!"],
+ ["?", "Miksi maanviljelijä ei saa unta?", "Lampaat ovat poissa", "Hänellä on nälkä", "Traktori on äänekäs"]]},
+vaatteet:{t:"Viisi sukkaa",l:[
+ ["f", "I am writing a letter to my grandmother.", "Kirjoitan kirjettä isoäidilleni."],
+ ["h", "What are you writing?", "Mitä kirjoitat?"],
+ ["f", "Thank you for the socks. They are very nice.", "Kiitos sukista. Ne ovat oikein mukavat."],
+ ["h", "How many socks do you have?", "Montako sukkaa sinulla on?"],
+ ["f", "I have five socks.", "Minulla on viisi sukkaa."],
+ ["?", "Mistä kettu kiittää?", "sukista", "paidasta", "kirjeestä"],
+ ["h", "But you have four feet!", "Mutta sinullahan on neljä jalkaa!"],
+ ["f", "I know. The last sock is for my tail.", "Tiedän. Viimeinen sukka on hännälleni."],
+ ["?", "Mihin viides sukka tulee?", "häntään", "korvaan", "nenään"]]},
+varikas:{t:"Sateenkaaren pää",l:[
+ ["h", "Look out of the window! A rainbow!", "Katso ikkunasta! Sateenkaari!"],
+ ["r", "Red, orange, yellow, green and blue.", "Punainen, oranssi, keltainen, vihreä ja sininen."],
+ ["h", "And purple! I want to find the end of it.", "Ja violetti! Haluan löytää sen pään."],
+ ["?", "Mikä väri jänikseltä unohtui?", "violetti", "oranssi", "vihreä"],
+ ["r", "I know where it is. It ends at my house!", "Tiedän, missä se on. Se päättyy minun talolleni!"],
+ ["h", "Bella, that is not a rainbow.", "Bella, tuo ei ole sateenkaari."],
+ ["h", "You painted your house!", "Sinä maalasit talosi!"],
+ ["?", "Miksi jäniksen talo on värikäs?", "Hän maalasi sen", "Sateenkaari osui siihen", "Siellä palaa kynttilä"]]},
+sairaus:{t:"Karhulla on kuuma",l:[
+ ["b", "I have a headache.", "Päätäni särkee."],
+ ["o", "Do you have a fever?", "Onko sinulla kuumetta?"],
+ ["b", "No, but I am very hot.", "Ei, mutta minulla on tosi kuuma."],
+ ["o", "Where are you going?", "Minne olet menossa?"],
+ ["b", "I am going to Iceland. I have three jackets on!", "Olen menossa Islantiin. Minulla on kolme takkia päällä!"],
+ ["?", "Minne karhu matkustaa?", "Islantiin", "Norjaan", "Viroon"],
+ ["o", "Take off your jackets!", "Riisu takkisi!"],
+ ["b", "Oh! I feel better now.", "Oi! Nyt voin paremmin."],
+ ["?", "Miksi karhulla oli kuuma?", "Liikaa vaatteita", "Kuumetta", "Aurinko paistoi"]]},
+metsa:{t:"Uusi työpaikka",l:[
+ ["r", "I have a new job in the town.", "Minulla on uusi työ kaupungissa."],
+ ["h", "Are you a doctor?", "Oletko lääkäri?"],
+ ["r", "No. I work in a big building with many books.", "En. Työskentelen isossa rakennuksessa, jossa on paljon kirjoja."],
+ ["r", "You must be quiet there.", "Siellä pitää olla hiljaa."],
+ ["?", "Missä jänis työskentelee?", "kirjastossa", "sairaalassa", "museossa"],
+ ["h", "How was your first day?", "Miten ensimmäinen päiväsi meni?"],
+ ["r", "Not very well.", "Ei kovin hyvin."],
+ ["r", "I ate the book about carrots.", "Söin porkkanoista kertovan kirjan."],
+ ["?", "Mitä jänis teki töissä?", "söi kirjan", "nukahti", "kirjoitti kirjan"]]},
+harrastus:{t:"Karhun harrastus",l:[
+ ["h", "What do you do in your free time, Otto?", "Mitä teet vapaa-ajallasi, Otto?"],
+ ["b", "I like skiing and ice hockey.", "Pidän hiihdosta ja jääkiekosta."],
+ ["h", "But you sleep all winter! When do you ski?", "Mutta sinähän nukut koko talven! Milloin sinä hiihdät?"],
+ ["b", "I ski in my dreams.", "Hiihdän unissani."],
+ ["?", "When does Otto ski?", "In his dreams", "Every Sunday", "In the summer"],
+ ["h", "Are you good at it?", "Oletko hyvä siinä?"],
+ ["b", "Of course! Last night I won a gold medal.", "Totta kai! Viime yönä voitin kultamitalin."],
+ ["h", "Can I see it?", "Saanko nähdä sen?"],
+ ["b", "Yes. Close your eyes.", "Saat. Sulje silmäsi."],
+ ["?", "Where is the medal?", "Only in the dream", "Under the bed", "At school"]]},
+musiikki:{t:"Unohtunut salasana",l:[
+ ["f", "I have forgotten my password!", "Olen unohtanut salasanani!"],
+ ["h", "Is it the name of your cat?", "Onko se kissasi nimi?"],
+ ["f", "No. I think it is a song.", "Ei. Luulen, että se on laulu."],
+ ["?", "What has Felix forgotten?", "His password", "His guitar", "His cat"],
+ ["h", "Then you have to sing to the computer.", "Sitten sinun täytyy laulaa tietokoneelle."],
+ ["f", "La la laaa!", "La la laaa!"],
+ ["h", "Now my computer is not working.", "Nyt tietokoneeni ei toimi."],
+ ["f", "Was I too loud?", "Olinko liian kovaääninen?"],
+ ["h", "Yes. Next time, please play the drums.", "Olit. Soita ensi kerralla rumpuja, kiitos."],
+ ["?", "What was the problem with the song?", "It was too loud", "It was too short", "It was too quiet"]]},
+esineet:{t:"Pöllön silmälasit",l:[
+ ["o", "I cannot find my glasses.", "En löydä silmälasejani."],
+ ["h", "Where did you last see them?", "Missä näit ne viimeksi?"],
+ ["o", "I do not know. I cannot see anything without them!", "En tiedä. En näe mitään ilman niitä!"],
+ ["h", "Did you look in your bag?", "Katsoitko laukustasi?"],
+ ["o", "Yes. There is only a wallet and a French book.", "Kyllä. Siellä on vain lompakko ja ranskan kirja."],
+ ["?", "What is in the bag?", "A wallet and a book", "A phone and a camera", "The glasses"],
+ ["h", "Olive, touch your head.", "Olive, kosketa päätäsi."],
+ ["o", "Oh! They are on my head!", "Oi! Ne ovat päässäni!"],
+ ["?", "Where were the glasses?", "On her head", "In the wallet", "Under the book"]]},
+maat5:{t:"Spagettia ilman haarukkaa",l:[
+ ["f", "I went to Italy last summer.", "Kävin viime kesänä Italiassa."],
+ ["h", "Was the food good?", "Oliko ruoka hyvää?"],
+ ["f", "Yes! I ate spaghetti every day.", "Oli! Söin spagettia joka päivä."],
+ ["?", "Which country did Felix visit?", "Italy", "Spain", "France"],
+ ["h", "With a fork or a spoon?", "Haarukalla vai lusikalla?"],
+ ["f", "With a fork. But on Monday there were no forks.", "Haarukalla. Mutta maanantaina ei ollut haarukoita."],
+ ["h", "So what did you do?", "Mitä sitten teit?"],
+ ["f", "I used two pencils. Now my teeth are blue.", "Käytin kahta kynää. Nyt hampaani ovat siniset."],
+ ["?", "Why are his teeth blue?", "He ate with pencils", "He ate ice cream", "He painted them"]]},
+otokat:{t:"Vaarallinen eläin",l:[
+ ["b", "Help! There is a dangerous animal in my room!", "Apua! Huoneessani on vaarallinen eläin!"],
+ ["h", "Is it a lion?", "Onko se leijona?"],
+ ["b", "No. It is smaller than a lion.", "Ei. Se on pienempi kuin leijona."],
+ ["h", "Is it a fox?", "Onko se kettu?"],
+ ["b", "No. It has eight legs.", "Ei. Sillä on kahdeksan jalkaa."],
+ ["?", "What is the animal?", "A spider", "An ant", "A monkey"],
+ ["h", "Otto, you are a bear. You are much bigger!", "Otto, sinä olet karhu. Olet paljon isompi!"],
+ ["b", "I know. But it is sitting on my honey!", "Tiedän. Mutta se istuu hunajani päällä!"],
+ ["?", "Where is the animal?", "On the honey", "On the bear", "Under the bed"]]},
+retki:{t:"Yö teltassa",l:[
+ ["f", "The tent is ready. Did you bring the torch?", "Teltta on valmis. Toitko taskulampun?"],
+ ["h", "No, I brought a cake.", "En, toin kakun."],
+ ["f", "A cake? Why?", "Kakun? Miksi?"],
+ ["h", "Because it is your birthday!", "Koska on sinun syntymäpäiväsi!"],
+ ["?", "What did Nuppu bring?", "A cake", "A torch", "A map"],
+ ["f", "Thank you! But what is that noise?", "Kiitos! Mutta mikä tuo ääni on?"],
+ ["h", "It is Otto. He can smell the cake.", "Se on Otto. Hän haistaa kakun."],
+ ["b", "Happy birthday, Felix! Can I join the party?", "Hyvää syntymäpäivää, Felix! Saanko tulla juhliin?"],
+ ["?", "Why did Otto come?", "He smelled the cake", "He was lost", "He heard music"]]},
+adj5:{t:"Maailman suurin kala",l:[
+ ["f", "Yesterday I caught the biggest fish in the lake!", "Eilen sain järven suurimman kalan!"],
+ ["r", "Really? How big was it?", "Oikeastiko? Kuinka iso se oli?"],
+ ["f", "It was bigger than Otto!", "Se oli isompi kuin Otto!"],
+ ["r", "Where is it now?", "Missä se on nyt?"],
+ ["f", "I put it back. It was too heavy.", "Laitoin sen takaisin. Se oli liian painava."],
+ ["?", "Why did Felix put the fish back?", "He said it was too heavy", "He said it was too small", "He said it was too old"],
+ ["r", "Did anyone else see it?", "Näkikö kukaan muu sitä?"],
+ ["h", "I saw it. It was as big as my shoe.", "Minä näin. Se oli yhtä iso kuin kenkäni."],
+ ["?", "How big was the fish really?", "As big as a shoe", "As big as a bear", "Bigger than the lake"]]},
+keittio:{t:"Kenen vuoro on tiskata?",l:[
+ ["h", "Whose turn is it to wash the dishes?", "Kenen vuoro on tiskata?"],
+ ["r", "Not mine. I made the pancakes.", "Ei minun. Minä tein pannukakut."],
+ ["f", "I have already taken out the rubbish.", "Minä vein jo roskat."],
+ ["h", "And I cleaned the kitchen.", "Ja minä siivosin keittiön."],
+ ["?", "Who made the pancakes?", "Bella", "Felix", "Nuppu"],
+ ["r", "So it must be Otto's turn.", "Sitten on varmaan Oton vuoro."],
+ ["b", "I have cleaned my plate. Look!", "Olen puhdistanut lautaseni. Katsokaa!"],
+ ["h", "Otto, you licked the plate!", "Otto, sinähän nuolit lautasen!"],
+ ["?", "How did Otto clean his plate?", "He licked it", "With hot water", "With paper"]]},
+kierratys:{t:"Linna pulloista",l:[
+ ["r", "What are you building, Felix?", "Mitä rakennat, Felix?"],
+ ["f", "A castle. The walls are made of paper.", "Linnaa. Seinät on tehty paperista."],
+ ["r", "And the tower?", "Entä torni?"],
+ ["f", "The tower is made of old cans. I am recycling!", "Torni on tehty vanhoista tölkeistä. Minä kierrätän!"],
+ ["?", "What is the tower made of?", "Cans", "Bottles", "Paper"],
+ ["r", "That is great. But what happens if it rains?", "Hienoa. Mutta mitä tapahtuu, jos sataa?"],
+ ["f", "Why do you ask?", "Miksi kysyt?"],
+ ["r", "Because I can see a very dark cloud.", "Koska näen hyvin tumman pilven."],
+ ["?", "What is the problem?", "Rain can break the paper walls", "The cans are too heavy", "Bella wants the castle"]]},
+televisio:{t:"Sääuutiset",l:[
+ ["h", "Look! Olive is on television!", "Katso! Olive on televisiossa!"],
+ ["o", "And now the weather. Tomorrow will be sunny.", "Ja nyt sää. Huomenna on aurinkoista."],
+ ["r", "She said the same thing yesterday, and it rained.", "Hän sanoi eilen samaa, ja silti satoi."],
+ ["?", "What was the weather really like?", "It rained", "It was sunny", "It snowed"],
+ ["o", "You will not need a jacket.", "Ette tarvitse takkia."],
+ ["h", "I think we should take our jackets.", "Minusta meidän pitäisi ottaa takit."],
+ ["r", "Why do you not believe her?", "Miksi et usko häntä?"],
+ ["h", "Because she is standing in the snow!", "Koska hän seisoo lumessa!"],
+ ["?", "Where is Olive standing?", "In the snow", "On the beach", "In the kitchen"]]},
+ilmiot:{t:"Raketti kuuhun",l:[
+ ["f", "I have built a rocket. I am going to the moon!", "Olen rakentanut raketin. Lähden kuuhun!"],
+ ["h", "Do you know how far it is?", "Tiedätkö, kuinka kaukana se on?"],
+ ["f", "Not really. Is it farther than the shop?", "En oikeastaan. Onko se kauempana kuin kauppa?"],
+ ["h", "Much farther. It is almost 400,000 kilometres away.", "Paljon kauempana. Sinne on melkein 400 000 kilometriä."],
+ ["?", "How far away is the moon?", "Almost 400,000 kilometres", "About 400 kilometres", "As far as the shop"],
+ ["f", "Then I need more sandwiches.", "Sitten tarvitsen lisää voileipiä."],
+ ["h", "Did you see that light?", "Näitkö tuon valon?"],
+ ["f", "Lightning! A storm is coming. I will go tomorrow.", "Salama! Myrsky on tulossa. Lähden huomenna."],
+ ["?", "Why does Felix wait?", "A storm is coming", "The rocket is broken", "He is too tired"]]},
+ammatit6:{t:"Pöllön kirja",l:[
+ ["r", "Have you ever written a book?", "Oletko koskaan kirjoittanut kirjaa?"],
+ ["o", "Yes, I wrote one last year. It took eleven months.", "Olen, kirjoitin yhden viime vuonna. Se kesti yksitoista kuukautta."],
+ ["?", "How long did it take to write the book?", "Eleven months", "Eleven years", "Eleven weeks"],
+ ["r", "What is it about?", "Mistä se kertoo?"],
+ ["o", "It is about a scientist who has lost her glasses.", "Se kertoo tutkijasta, joka on hukannut silmälasinsa."],
+ ["r", "Does she find them?", "Löytääkö hän ne?"],
+ ["o", "I have forgotten.", "Olen unohtanut."],
+ ["r", "Read the last page!", "Lue viimeinen sivu!"],
+ ["o", "I cannot. I have lost my glasses again.", "En voi. Olen taas hukannut silmälasini."],
+ ["?", "Why can't Olive read the book?", "She has lost her glasses", "It is in French", "She gave it away"]]}
+};
+function story(k){L={v:6,story:k,i:0,ok:[]};tell()}
+function tell(){
+ const st=T[L.story],g=GR[unit(L.story).p].find(g=>g[0].k===L.story),easy=g[0].p===0;app.innerHTML='';
+ app.append(back('Lopeta',home),el('h1',st.t));
+ const box=el('div','','tale');app.append(box);
+ st.l.slice(0,L.i+1).forEach((r,n)=>{
+  const now=n===L.i;
+  if(r[0]==='?'){
+   const q=el('div',`<b>${r[1]}</b>`,'quiz');
+   if(!now||L.ok.includes(n))q.append(el('p',`✓ ${r[2]}`));
+   else{const o=el('div','','list');for(const a of mix(r.slice(2))){const b=el('button',a,'',()=>{if(a===r[2]){L.ok.push(n);next()}else{b.className='bad';b.disabled=true}});if(a===r[2])b.dataset.good=1;o.append(b)}q.append(o)}
+   box.append(q);return;
+  }
+  const [nm,em,pt]=WHO[r[0]],d=el('div','','says'+(r[0]==='h'?'':' other'));
+  const fi=el('small',r[2]);fi.hidden=!easy;
+  const bub=el('div',`<small>${nm}</small><br><b>${enSay(r[1])}</b><br>`,'bubble'),t=el('div','','tools');
+  t.append(el('button','🔊','',()=>say(r[1],pt)));t.firstChild.setAttribute('aria-label','Kuuntele');
+  if(!easy)t.append(el('button','Suomeksi','',()=>{fi.hidden=!fi.hidden}));
+  bub.append(fi,t);d.append(el('span',em||`<svg viewBox="42 36 62 50" width="52">${hog}</svg>`,'face'),bub);box.append(d);
+  if(now)say(r[1],pt);
  });
- box.append(st);app.append(box);
- if(cur>=0){
-  app.append(el('button',`Jatka: ${LN[cur][1]} ➜`,'go',()=>start(u.k,cur)));
-  app.append(el('button','⏭️ Osaan jo tämän, ohita testillä','wide',()=>unitTest(u.k)));
- }else if(U.some(v=>v.p>=S.from&&!full(v)))app.append(el('button','Seuraava aihe ➜','go',()=>{advance();home()}));
- else app.append(el('p','<b>🏆 Koko polku on valmis!</b>'));
- const hard=Object.keys(S.hard).length;
- if(hard)app.append(el('button',`🔁 Vaikeat sanat (${hard})`,'wide',practice));
- app.append(el('button','🗺️ Vaihda luokkaa tai aihetta','wide',map));instBtn();
+ const last=st.l[L.i];
+ if(last[0]!=='?')app.append(el('button','Jatka','go',next));
+ window.scrollTo({top:document.body.scrollHeight});
+ function next(){
+  if(++L.i<st.l.length)return tell();
+  const first=!S.story[L.story];S.story[L.story]=1;reward(first?15:5);save();paint();
+  app.innerHTML=`${hogPic()}<h1>${enSay('The end')}</h1><p>Tarina loppui. +${first?15:5} pistettä</p>`;enough();
+ }
 }
-function map(){
+
+// ---- Näkymät
+function front(){
+ paint();app.innerHTML=scene();
+ if(started()){
+  const u=unit(S.u),[a,b]=total();
+  app.append(el('button',`Jatka peliä<br><small>${cls(u.p).n}: ${u.n}</small>`,'go',home));
+  app.append(el('button',`Siilin kauppa<br><small>Sinulla on ${cash()} pistettä</small>`,'wide',shop));
+  const two=el('div','','grid');two.style.marginTop='14px';two.append(el('button','Valitse taso','',levels),el('button','Aloita alusta','',askReset));app.append(two);
+  app.append(el('div',`<div class="row" style="margin-top:22px"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}`));
+ }else{
+  app.append(el('button','Aloita alusta<br><small>Ensimmäiset englannin sanat</small>','go',()=>begin(0)));
+  app.append(el('button','Valitse taso<br><small>Jos osaat jo englantia</small>','wide',levels));
+ }
+ if(typeof instBtn==='function')instBtn();
+}
+function askReset(){
  paint();
- app.append(el('button','⬅ Takaisin','',home),el('h1','Luokat'));
+ app.append(el('div',hogPic()),el('h1','Aloitetaanko alusta?'),el('p',`Pisteet, siilin tavarat ja kaikki tehdyt oppitunnit ja kokeet poistetaan. Niitä ei saa takaisin. Peli alkaa Alku-tasolta.`));
+ app.append(el('button','Ei, palaa takaisin','go',front),el('button','Kyllä, poista ja aloita alusta','wide',()=>{S=fresh();begin(0)}));
+ app.append(el('p','<small>Jos haluat vain vaihtaa vaikeutta, valitse etusivulta Valitse taso. Silloin mitään ei katoa.</small>'));
+}
+const back=(t,f)=>{const d=el('div','','row');d.append(el('button','‹ '+t,'plain',f));return d};
+function levels(){
+ paint();app.append(back('Etusivu',front),el('h1','Valitse taso'));
  const l=el('div','','list');
  for(const c of C){
-  const n=classPct(c.p),skip=c.p<S.from&&n<100;
-  l.append(el('button',`<span class="row"><span>${c.i} ${c.n}${c.p===S.c?' 🦔':''}</span><span>${skip?'⏭️ ohitettu':n+' %'}</span></span>${bar(sum(units(c.p)),units(c.p).length*4,c.n)}<small>${c.t}</small>`,c.p===S.c?'sel':'',()=>classView(c.p)));
+  const n=classPct(c.p),here=started()&&c.p===S.c;
+  l.append(el('button',`<span class="row"><span>${c.n}</span>${n?`<span>${n} %</span>`:''}</span>${n?bar(doneIn(c.p),sizeIn(c.p),c.n):''}<small>${here?'Olet nyt tällä tasolla':c.t}</small>`,here?'ok':'',()=>begin(c.p)));
  }
- app.append(l,el('button','🎯 Tee tasotesti','wide',levelTest));
+ app.append(l,el('button','En tiedä, testaa taitoni','wide',levelTest));
+ if(started())app.append(el('p','<small>Tehdyt oppitunnit säilyvät, kun vaihdat tasoa.</small>'));
 }
-function classView(p){
- paint();const c=cls(p);
- app.append(el('button','⬅ Takaisin','',map),el('h1',`${c.i} ${c.n}`));
- if(p!==S.c)app.append(el('button',p>S.c?'⏭️ Hyppää tähän luokkaan':'Siirry tähän luokkaan','go',()=>begin(p)));
- const l=el('div','','list');l.style.marginTop='14px';
- for(const u of units(p)){
-  const ok=isOpen(u),b=el('button',`<span class="row"><span>${u.i} ${u.n}</span><span>${full(u)?'✅':ok?cnt(u)+'/4':'🔒'}</span></span>`,full(u)?'done':'',()=>{S.c=p;S.u=u.k;save();home()});
-  b.disabled=!ok;l.append(b);
+const starTxt=n=>'★'.repeat(n);
+function home(){
+ paint();
+ const u=unit(S.u),c=cls(u.p),g=groupOf(u),gi=GR[u.p].indexOf(g);
+ const top=back('Etusivu',front);top.append(el('button',`Kauppa: ${cash()} pistettä`,'plain',shop));app.append(top);
+ app.append(el('h1',c.n),el('div',`<div class="row stat"><span>Osio ${gi+1}/${GR[u.p].length}</span><span>${classPct(u.p)} %</span></div>${bar(doneIn(u.p),sizeIn(u.p),c.n)}`));
+ const ol=el('ol','','trail');let cur=-1;
+ for(const v of g){
+  const on=v===u,ok=isOpen(v),li=el('li','','stop'+(on?' on':'')+(ok?'':' off'));
+  const b=el('button',`<span class="ic">${v.i}</span><span>${v.n}</span><span class="end">${full(v)?'Valmis':ok?cnt(v)+'/4':'Lukossa'}</span>`,'',()=>{S.u=v.k;save();home()});b.disabled=!ok||on;li.append(b);
+  if(on){
+   const st=el('div','','steps');
+   LN.forEach((nm,l)=>{
+    const n=S.done[id(v,l)]||0,can=!l||S.done[id(v,l-1)]||n;if(can&&!n&&cur<0)cur=l;
+    const d=el('div',''),x=el('button',n?'✓':l+1,'node'+(n?' ok':l===cur?' now':''),()=>start(v.k,l));
+    x.disabled=!can;x.setAttribute('aria-label',nm+(can?'':', lukossa'));d.append(x,el('div',`${nm}<br><span class="stars">${starTxt(n)||'&nbsp;'}</span>`));st.append(d);
+   });
+   li.append(st);
+  }
+  ol.append(li);
  }
- app.append(l);
+ const ready=g.every(full),pass=passed(g),ex=el('li','','stop'+(ready||pass?ready&&!pass&&S.story[g[0].k]?' on':'':' off'));
+ const eb=el('button',`<span class="ic">📝</span><span>Koe<br><small>${pass?'Seuraavat aiheet ovat auki':'Läpäise koe, niin seuraavat aiheet aukeavat'}</small></span><span class="end">${pass?'Läpäisty':ready?'Auki':'Lukossa'}</span>`,'',()=>exam(g));
+ eb.disabled=!ready&&!pass;ex.append(eb);
+ const rd=!!S.story[g[0].k],can=ready||pass,ti=el('li','','stop'+(can&&!rd&&!pass?' on':can?'':' off')),tb=el('button',`<span class="ic">📖</span><span>Tarina<br><small>${T[g[0].k].t}</small></span><span class="end">${rd?'Luettu':can?'Auki':'Lukossa'}</span>`,'',()=>story(g[0].k));
+ tb.disabled=!can;ti.append(tb);ol.append(ti,ex);app.append(ol);
+ const nxt=g.find(v=>!full(v));
+ if(cur>=0)app.append(el('button',`Jatka: ${LN[cur]}`,'go',()=>start(u.k,cur)));
+ else if(nxt)app.append(el('button',`Jatka: ${nxt.n}`,'go',()=>{S.u=nxt.k;save();home()}));
+ else if(!pass&&!rd)app.append(el('button','Lue tarina','go',()=>story(g[0].k)),el('button','Tee koe','wide',()=>exam(g)));
+ else if(!pass)app.append(el('button','Tee koe','go',()=>exam(g)));
+ else if(C.some(c=>c.p>=S.from&&aim(c.p)))app.append(el('button','Seuraavat aiheet','go',()=>{advance();home()}));
+ else app.append(el('p','<b>Koko polku on valmis! Mahtavaa!</b>'));
+ if(!ready&&!pass)app.append(el('button','Osaan jo nämä: tee koe heti','wide',()=>exam(g)));
+ const n=Math.min(8,due().length);
+ if(n)app.append(el('button',`Muistatko vielä? Kertaa ${n===1?'yksi sana':n+' sanaa'}`,'wide',review));
+ app.append(el('button','Näytä kaikki aiheet','plain',()=>topics(u.p)));
+}
+function topics(p){
+ paint();app.append(back('Takaisin',home),el('h1',cls(p).n+': aiheet'));
+ GR[p].forEach((g,i)=>{
+  const l=el('div','','list');
+  for(const u of g){const ok=isOpen(u),b=el('button',`<span class="row"><span>${u.i} ${u.n}</span><span class="end">${full(u)?'Valmis':ok?cnt(u)+'/4':'Lukossa'}</span></span>`,full(u)?'ok':'',()=>{S.c=p;S.u=u.k;save();home()});b.disabled=!ok;l.append(b)}
+  app.append(el('h3',`Osio ${i+1}${passed(g)?': koe läpäisty':''}`),l);
+ });
 }
 
 // ---- Oppituntien kokoaminen
@@ -403,57 +896,75 @@ function start(k,l){
   if(d>4)q.push(Q('dict',s[2]));
   q.push({type:'pairs',n:6});
  }
- L={v:4,k,l,ws:w,q,i:0,miss:0};show();
+ // Oppitunti alkaa enintään kahdella vanhalla sanalla, joiden kertaus on ajankohtainen
+ const old=due().filter(x=>!w.some(y=>y[0]===x)).slice(0,2).map(x=>ask(x,S.mem[x].b===1?'listen':'word'));
+ L={v:6,k,l,ws:w,q:[...old,...q],i:0,miss:0};show();
 }
-function practice(){
- const all=U.flatMap(u=>u.w.map(x=>({x,pool:u.w}))),h=mix(all.filter(o=>S.hard[o.x[0]])).slice(0,6);
- if(!h.length){S.hard={};save();return home()}
- L={v:4,prac:true,ws:h[0].pool,q:[...h.map(o=>({type:'teach',...o})),...mix(h).map(o=>({type:'listen',...o})),...mix(h).map(o=>({type:'word',...o}))],i:0,miss:0};show();
+
+function practice(only){
+ const h=mix(only.map(w=>WORDS[w]).filter(Boolean)).slice(0,8);
+ L={v:6,prac:true,ws:h[0].pool,q:[...h.map(o=>({type:'teach',...o})),...mix(h).map(o=>({type:'listen',...o})),...mix(h).map(o=>({type:'word',...o}))],i:0,miss:0};show();
 }
-// Testeissä ensimmäinen vastaus ratkaisee
-function unitTest(k){
- const u=unit(k),m=mix(u.w);
- L={v:4,test:'unit',k,ws:u.w,good:0,i:0,miss:0,q:[...m.slice(0,4).map(x=>Q('word',x)),...m.slice(4).map(x=>Q('listen',x)),...(u.g.length?u.g.map(x=>Q('gap',x)):m.slice(0,2).map(x=>Q('listen',x)))]};show();
+// Koe: tehtäviä tasaisesti ryhmän kaikista aiheista. Läpi pääsee, kun vähintään 80 % on oikein.
+const need=n=>Math.ceil(n*.8);
+function exam(g){
+ const d=cls(g[0].p).d;
+ // Vuorotellen eri aiheista, jotta kaikki tulevat mukaan
+ const deal=f=>{const a=mix(g).map(u=>mix(u[f]).map(x=>({x,pool:u.w}))),o=[];while(a.some(b=>b.length))for(const b of a)if(b.length)o.push(b.pop());return o};
+ const w=deal('w'),s=deal('s'),k=deal('g'),T=(src,type,n)=>src.splice(0,n).map(o=>({type,...o}));
+ const plan={1:[4,4,0,2,0,0,0],2:[4,2,2,2,0,1,0],3:[3,2,3,1,1,2,0],4:[2,1,3,1,1,3,1],5:[2,0,3,1,1,3,1]}[d];
+ const q=[...T(w,'word',plan[0]),...T(w,'listen',plan[1]),...T(k,'gap',plan[2]),...T(s,'build',plan[3]),...T(s,'hear',plan[4]),...T(w,'type',plan[5]),...T(w,'dict',plan[6]),...(d>4?T(s,'dict',1):[])];
+ L={v:6,test:'exam',g:ek(g),ws:[],good:0,bad:[],i:0,miss:0,q:mix(q)};show();
 }
 function levelQ(ci){
  const us=mix(units(C[ci].p)).slice(0,3);
  return us.map((u,i)=>i===2&&u.g.length?Q('gap',mix(u.g)[0]):Q('word',mix(u.w)[0],{pool:u.w}));
 }
-function levelTest(){L={v:4,test:'level',ci:0,ws:[],good:0,i:0,miss:0,q:levelQ(0)};show()}
+function levelTest(){L={v:6,test:'level',ci:0,ws:[],good:0,i:0,miss:0,q:levelQ(0)};show()}
 
 // ---- Tehtävät
 function show(){
  if(L.i>=L.q.length)return L.test?endTest():end();
- const q=L.q[L.i],x=q.x,lev=L.test==='level';
+ const q=L.q[L.i],x=q.x,lev=L.test==='level',ex=L.test==='exam';
  app.innerHTML='';window.scrollTo(0,0);
  const head=el('div','','row');head.style.alignItems='center';
  const pr=el('div',lev?bar(L.ci*3+L.i,12,'Testi'):bar(L.i,L.q.length,'Oppitunti'));pr.style.flex='1';
- head.append(el('button','✖','',()=>S.from===undefined?welcome():home()),pr);head.firstChild.setAttribute('aria-label','Lopeta');
+ head.append(el('button','✖','',()=>started()?home():front()),pr);head.firstChild.setAttribute('aria-label','Lopeta');
  app.append(head);
+ if(L.test)app.append(el('p',ex?`Koe: tehtävä ${L.i+1}/${L.q.length}`:'Tasotesti','stat'));
  const fb=el('p','&nbsp;');fb.setAttribute('aria-live','polite');
  const next=el('button','Jatka ➜','go',()=>{L.i++;show()});next.hidden=true;
  let failed=false,tries=0;
  const isWord=x&&!Array.isArray(x[2]);
+ // Kokeessa valintatehtävissä on yksi yritys, kirjoitus- ja lausetehtävissä kaksi
+ const miss=()=>{L.miss++;if(ex){L.bad.push(x);if(isWord&&!['build','hear'].includes(q.type)){forget(x);save()}}};
+ const examWrong=lock=>{
+  tries++;
+  if(tries<2){fb.textContent='Melkein! Sinulla on vielä toinen yritys.';return}
+  lock();miss();fb.innerHTML=`Oikea vastaus: <b lang="en">${x[0]}</b>`;say(x[0]);next.hidden=false;
+ };
  const wrong=tip=>{
   tries++;fb.textContent=tip||'Melkein! Kokeile uudestaan 🦔';
-  if(!failed){failed=true;L.miss++;if(isWord&&['pic','listen','word','type','dict'].includes(q.type)){S.hard[x[0]]=1;save()}
+  if(!failed){failed=true;if(!q.rev)L.miss++;else if(!q.again)L.m1=(L.m1||0)+1;if(isWord&&['pic','listen','word','type','dict'].includes(q.type)){forget(x);save()}
    if(!q.again&&q.type!=='pairs')L.q.push({...q,again:true})}
  };
  const right=()=>{
-  if(L.prac&&!failed&&!q.again&&q.type==='word'){delete S.hard[x[0]];save()}
+  if(ex){L.good++;fb.textContent='Oikein! 🎉';next.hidden=false;return}
+  if(q.rev&&!failed&&!q.again){recall(x);save()}
   fb.textContent=['Hienoa! 🎉','Loistavaa! 🌟','Juuri noin! 👏'][Math.random()*3|0];next.hidden=false;
  };
  const h=s=>app.append(el('h2',s)),speaker=t=>app.append(el('button','🔊 Kuuntele','',()=>say(t)));
  // Valintanapit: opts = [teksti, onko oikein]
  const choices=(opts,css,sayIt)=>{
+  if(ex&&css==='lv')css='grid';
   const g=el('div','',css);g.style.marginTop='14px';
-  if(L.test)opts=[...opts,['🤷 En tiedä',false]];
+  if(L.test)opts=[...opts,['En tiedä',false]];
   for(const [html,good] of opts){
    const b=el('button',html,'',()=>{
     if(!next.hidden)return;
     if(L.test){
      if(good){b.className='ok';L.good++;fb.textContent='Oikein! 🎉'}
-     else{b.className='bad';L.miss++;fb.textContent='Ei se mitään, jatketaan!';[...g.children][opts.findIndex(o=>o[1])].className='ok'}
+     else{b.className='bad';miss();fb.textContent='Ei se mitään, jatketaan!';[...g.children][opts.findIndex(o=>o[1])].className='ok'}
      say(sayIt);next.hidden=false;
     }else if(good){b.className='ok';say(sayIt);right()}
     else{b.className='bad';b.disabled=true;wrong()}
@@ -487,6 +998,7 @@ function show(){
   const hint=n=>isWord?x[0].slice(0,n)+' _'.repeat(Math.max(0,x[0].length-n)):x[0].split(' ').slice(0,n*2).join(' ')+' …';
   f.onsubmit=e=>{e.preventDefault();if(!next.hidden)return;const v=norm(inp.value);if(!v)return;
    if(v===norm(x[0])){inp.className='ok';inp.readOnly=true;check.hidden=true;say(x[0]);right()}
+   else if(ex)examWrong(()=>{inp.className='bad';inp.readOnly=true;check.hidden=true});
    else{const n=tries+1;wrong(n>=4?`Oikea vastaus on: ${x[0]}. Kirjoita se vielä!`:`Melkein! Vihje: ${hint(n)}`)}};
   app.append(f);
  }
@@ -510,52 +1022,77 @@ function show(){
   const check=el('button','Tarkista','go',()=>{
    const got=[...out.children].map(b=>b.textContent).join(' ');if(!got)return;
    if(got===x[0]){check.hidden=true;[...out.children].forEach(b=>{b.className='ok';b.disabled=true});[...bank.children].forEach(b=>b.disabled=true);say(x[0]);right()}
+   else if(ex)examWrong(()=>{check.hidden=true;[...out.children,...bank.children].forEach(b=>b.disabled=true)});
    else wrong(tries>=2?`Oikea vastaus: ${x[0]}. Kokoa se vielä!`:'');
   });
   for(const w of mix([...target,...extra])){const b=el('button',w,'',()=>{(b.parentNode===bank?out:bank).append(b);if(q.type==='build')say(w)});bank.append(b)}
   app.append(out,bank,check);
  }
+ if(q.rev&&!L.rev&&!q.again)app.insertBefore(el('p','Muistatko vielä tämän?','stat'),app.children[1]);
  app.append(fb,next);
 }
 
 // ---- Lopetukset
-function reward(xp){
- const today=day(new Date());S.xp+=xp;S.xpDay={d:today,n:(S.xpDay.d===today?S.xpDay.n:0)+xp};
- if(S.day!==today){S.streak=S.day===yesterday()?S.streak+1:1;S.day=today}
+function reward(xp){const d=day(new Date()),same=S.xpDay.d===d;S.xp+=xp;S.xpDay={d,n:(same?S.xpDay.n:0)+xp,c:(same?S.xpDay.c||0:0)+1}}
+// Parin tehtävän jälkeen peli kertoo, että päivältä riittää. Jatkaa saa, jos haluaa.
+function enough(){
+ if(S.xpDay.c<2){app.append(el('button','Jatka','go',home));return}
+ app.append(el('p','<b>Tältä päivältä riittää hyvin!</b>'),el('button','Lopeta tältä päivältä','go',rest),el('button','Jatka vielä','wide',home));
 }
-function finished(u,was){
- if(was||!full(u))return '';
- return units(u.p).every(full)?`<p><b>🏆 ${cls(u.p).n} on valmis!</b></p>`:`<p><b>Aihe ${u.n} on valmis!</b></p>`;
+function rest(){
+ paint();say('Well done! See you soon!',1.3);
+ app.innerHTML=`<div class="meadow">${hogPic(200)}</div><h1><span lang="en">Well done! See you soon!</span></h1><p>Hienosti tehty! Nähdään pian.</p><p>Voit nyt sulkea pelin. Kaikki on tallessa.</p>`;
+ app.append(el('button','Etusivulle','wide',front));
 }
+const totalBar=()=>{const [a,b]=total();return `<div class="row" style="margin-top:20px"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}`};
 function end(){
- const stars=L.miss===0?3:L.miss<=2?2:1,xp=10+(L.miss===0?5:0);let msg='';
- if(!L.prac){const u=unit(L.k),was=full(u),i=id(u,L.l);S.done[i]=Math.max(stars,S.done[i]||0);msg=finished(u,was);if(msg)advance()}
- reward(xp);save();const [a,b]=total();
- paint();
- app.innerHTML=`<span class="big">🦔🎉</span><h1>Hyvä!</h1><p class="big">${'⭐'.repeat(stars)}</p><p>+${xp} 🌰 &nbsp; 🔥 Putki ${S.streak}</p>${msg}${S.xpDay.n>=GOAL&&S.xpDay.n-xp<GOAL?'<p><b>Päivän tavoite täynnä! 🎯</b></p>':''}
- <div class="card"><div class="row"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}</div>`;
- app.append(el('button','Jatka ➜','go',home));
+ if(L.buy){
+  const i=item(L.buy);if(!S.own.includes(i.k)&&cash()>=i.c){S.own.push(i.k);S.spent+=i.c}S.wear[i.slot]=i.k;save();paint();
+  app.innerHTML=`<div class="meadow">${hogPic(200)}</div><h1><span lang="en">Thank you!</span></h1><p>Siili sai uuden tavaran: <b>${i.fi}</b>, <b lang="en">${i.en}</b>.</p>`;
+  say(`Thank you! I love my ${i.en}.`,1.3);app.append(el('button','Takaisin kauppaan','go',shop),el('button','Jatka peliä','wide',home));return;
+ }
+ if(L.rev||L.prac){
+  const n=L.n,ok=n-(L.m1||0);reward(10);save();const rev=L.rev;paint();
+  app.innerHTML=`${hogPic()}<h1>${rev?'Kerrattu!':'Hyvin harjoiteltu!'}</h1><p>${rev?`Muistit heti ${ok}/${n}. `:''}+10 pistettä</p>${rev?'<p><small>Muistamasi sanat tulevat takaisin myöhemmin ja muut jo huomenna.</small></p>':''}`;
+  enough();return;
+ }
+ const stars=L.miss===0?3:L.miss<=2?2:1,xp=10+(L.miss===0?5:0),u=unit(L.k),g=groupOf(u),was=full(u),i=id(u,L.l);let msg='';
+ S.done[i]=Math.max(stars,S.done[i]||0);if(L.l<2)u.w.slice(L.l*3,L.l*3+3).forEach(x=>learn(x));
+ if(!was&&full(u)){msg=g.every(full)&&!passed(g)?'<p><b>Osion aiheet on tehty. Tarina ja koe aukesivat!</b></p>':`<p><b>Aihe ${u.n} on valmis!</b></p>`;
+  const v=g.find(v=>!full(v));if(v)S.u=v.k}
+ reward(xp);save();paint();
+ app.innerHTML=`${hogPic()}<h1>Hyvä!</h1>${L0(stars)}<p>+${xp} pistettä</p>${msg}${totalBar()}`;enough();
 }
+const L0=n=>`<p class="big stars" aria-label="${n} tähteä kolmesta">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(3-n)}</span></p>`;
 function endTest(){
  if(L.test==='level'){
   if(L.good>=2&&L.ci<3){L.ci++;L.good=0;L.i=0;L.q=levelQ(L.ci);return show()}
   const c=C[L.good>=2?4:L.ci];paint();
-  app.append(el('span','🦔🎯','big'),el('h1',`Sinulle sopii: ${c.i} ${c.n}`),el('p',c.t),el('button','Aloita tästä ➜','go',()=>begin(c.p)),el('button','Valitse itse','wide',welcome));return;
+  app.innerHTML=`${hogPic()}<h1>Sinulle sopii ${c.n}</h1><p>${c.t}</p>`;
+  app.append(el('button','Aloita tästä','go',()=>begin(c.p)),el('button','Valitse itse','wide',levels));return;
  }
- const u=unit(L.k),ok=L.miss<=1;let msg='';
- if(ok){LN.forEach((_,l)=>{S.done[id(u,l)]=S.done[id(u,l)]||1});msg=finished(u,false);reward(10);advance();save()}
- const res=`${L.good}/${L.q.length} oikein`;paint();
- app.innerHTML=ok?`<span class="big">🦔⏭️</span><h1>Osasit jo!</h1><p>${res}, +10 🌰</p>${msg}`:`<span class="big">🦔💪</span><h1>Harjoitellaan vielä</h1><p>${res}. Aiheen voi ohittaa, kun virheitä on enintään yksi.</p>`;
- app.append(el('button','Jatka ➜','go',home));
+ const {good,bad,q}=L,n=q.length,g=GR[C.find(c=>GR[c.p].some(g=>ek(g)===L.g)).p].find(g=>ek(g)===L.g),first=!passed(g),p=g[0].p;
+ if(good>=need(n)){
+  for(const u of g)LN.forEach((_,l)=>{S.done[id(u,l)]=S.done[id(u,l)]||1});
+  for(const u of g)u.w.forEach(x=>learn(x,1));
+  S.exam[L.g]=Math.max(S.exam[L.g]||0,Math.round(100*good/n));
+  const xp=first?20:5;reward(xp);const all=GR[p].every(passed);if(first)advance();save();paint();
+  app.innerHTML=`${hogPic()}<h1>Koe läpi!</h1><p>${good}/${n} oikein, +${xp} pistettä</p>${first?`<p><b>${all?cls(p).n+' on valmis! Hienoa työtä!':'Seuraavat aiheet aukesivat.'}</b></p>`:''}${totalBar()}`;enough();return;
+ }
+ save();paint();
+ app.innerHTML=`${hogPic()}<h1>Melkein!</h1><p>${good}/${n} oikein. Kokeesta pääsee läpi, kun ${need(n)} on oikein. Voit yrittää niin monta kertaa kuin haluat.</p><h3>Näitä kannattaa harjoitella</h3><ul class="wrongs">${bad.map(x=>`<li><b lang="en">${Array.isArray(x[2])&&x[0].includes('___')?x[0].replace('___',x[2][0]):x[0]}</b><br>${x[1]}</li>`).join('')}</ul>`;
+ const ws=bad.filter(x=>!Array.isArray(x[2])&&x[2]).map(x=>x[0]);
+ if(ws.length)app.append(el('button','Harjoittele näitä sanoja','go',()=>practice(ws)));
+ app.append(el('button','Yritä koetta uudestaan',ws.length?'wide':'go',()=>exam(g)),el('button','Takaisin polulle','wide',home));
 }
 // Asennus puhelimeen
 let inst=null;
-const instBtn=()=>{if(inst&&!L&&!document.getElementById('asenna')){const b=el('button','📲 Asenna sovellus','wide',()=>{const p=inst;inst=null;b.remove();p.prompt()});b.id='asenna';app.append(b)}};
+const instBtn=()=>{if(inst&&!L&&document.querySelector('.scene')&&!document.getElementById('asenna')){const b=el('button','Asenna sovellus puhelimeen','wide',()=>{const p=inst;inst=null;b.remove();p.prompt()});b.id='asenna';app.append(b)}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;instBtn()});
 addEventListener('appinstalled',()=>{inst=null;document.getElementById('asenna')?.remove()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
-const boot=d=>{if(d&&d.L&&d.L.v===4){L=d.L;show()}else if(S.from===undefined||!unit(S.u))welcome();else home()};
+const boot=d=>{if(d&&d.L&&d.L.v===6){L=d.L;L.story?tell():show()}else front()};
 window.claude?.hot?.snapshot(()=>({L}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script></body></html>
