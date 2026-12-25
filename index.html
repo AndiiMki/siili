@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siilin sanaseikkailu</title>
+<meta name="claude:search" content="Lasten englannin kielisovellus, jonka käyttöliittymä on suomeksi. Pelaaja valitsee luokan tai tekee tasotestin ja etenee siilin kanssa aihe kerrallaan: uusia sanoja, kuuntelua, lauseita, kirjoittamista ja kertausta. Edistyminen näkyy prosentteina, ja tutut aiheet voi ohittaa testillä.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2b8a5d">
+<style>
+:root{--bg:#fff8ec;--fg:#2d2a4a;--card:#fff;--line:#e8ddc8;--go:#2b8a5d;--hi:#ffcf4d;--bad:#ffe0d6;--ok:#d9f5e4}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1b2e;--fg:#f4f1ff;--card:#2b2842;--line:#45406a;--bad:#5a3030;--ok:#1f4d39;--hi:#8a6d10}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.4 ui-rounded,"Nunito",system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px;text-align:center;overflow-x:clip}
+h1{font-size:26px;margin:4px 0 10px}p{margin:10px 0}
+button{font:inherit;font-weight:700;color:var(--fg);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px;cursor:pointer;min-height:52px}
+button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>*,.lv>*{min-width:0;overflow-wrap:anywhere}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big{font-size:52px;display:block}
+.ok{background:var(--ok);border-color:var(--go)}.bad{background:var(--bad)}.sel{background:var(--hi)}
+.go{background:var(--go);color:#fff;border-color:#1c6342}.go,.wide{width:100%;margin-top:12px}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:66px;margin:10px 0}
+.line{border-bottom:3px dashed var(--line);padding-bottom:8px}
+.top{display:flex;justify-content:space-around;font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;margin:12px 0}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--go);border-radius:9px}
+.row{display:flex;justify-content:space-between;gap:8px;text-align:left}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:14px;margin-top:12px}
+.node{width:64px;height:64px;border-radius:50%;padding:0;font-size:26px;display:block;margin:0 auto 4px}
+.done{background:var(--ok);border-color:var(--go)}.now{background:var(--hi)}
+.list button{width:100%;margin-bottom:10px;text-align:left}
+small{font-weight:400}
+input{font:inherit;font-size:24px;text-align:center;width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);margin-top:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+// Aiheet: p = luokka (0 = alku), w = sanat [englanti, suomi, kuva], s = lauseet [englanti, suomi, harhauttavat sanat],
+// g = aukkolauseet [lause, suomi, vaihtoehdot, oikea ensin]. Avainta k ei saa muuttaa: edistyminen tallentuu sillä.
+const U=[
+{k:'hei',p:0,n:"Hei!",i:'👋',
+ w:[["hello","hei","👋"],["yes","kyllä","✅"],["no","ei","❌"],["thank you","kiitos","🙏"],["friend","ystävä","🧑‍🤝‍🧑"],["good night","hyvää yötä","🌙"]],
+ s:[["Hello my friend","Hei ystäväni"],["Yes thank you","Kyllä kiitos"],["Good night my friend","Hyvää yötä ystäväni"]],
+ g:[]},
+{k:'varit',p:0,n:"Värit",i:'🎨',
+ w:[["red","punainen","🔴"],["blue","sininen","🔵"],["green","vihreä","🟢"],["yellow","keltainen","🟡"],["black","musta","⚫"],["white","valkoinen","⚪"]],
+ s:[["The dog is black","Koira on musta"],["The bird is blue","Lintu on sininen"],["The cat is white","Kissa on valkoinen"]],
+ g:[]},
+{k:'numerot',p:0,n:"Numerot",i:'🔢',
+ w:[["one","yksi","1️⃣"],["two","kaksi","2️⃣"],["three","kolme","3️⃣"],["four","neljä","4️⃣"],["five","viisi","5️⃣"],["ten","kymmenen","🔟"]],
+ s:[["I have two cats","Minulla on kaksi kissaa"],["I see three birds","Näen kolme lintua"],["I have one dog","Minulla on yksi koira"]],
+ g:[]},
+{k:'elaimet',p:0,n:"Eläimet",i:'🐶',
+ w:[["dog","koira","🐶"],["cat","kissa","🐱"],["horse","hevonen","🐴"],["fish","kala","🐟"],["bird","lintu","🐦"],["cow","lehmä","🐮"]],
+ s:[["I have a dog","Minulla on koira"],["The cat is small","Kissa on pieni"],["The horse is big","Hevonen on iso"]],
+ g:[]},
+{k:'lelut',p:0,n:"Lelut",i:'🧸',
+ w:[["ball","pallo","⚽"],["doll","nukke","🪆"],["teddy bear","nalle","🧸"],["kite","leija","🪁"],["game","peli","🎲"],["balloon","ilmapallo","🎈"]],
+ s:[["I have a ball","Minulla on pallo",["is","you"]],["The kite is red","Leija on punainen",["I","you"]],["The doll is small","Nukke on pieni",["a","have"]]],
+ g:[]},
+{k:'tunteet',p:0,n:"Tunteet",i:'😀',
+ w:[["happy","iloinen","😀"],["sad","surullinen","😢"],["angry","vihainen","😠"],["tired","väsynyt","😴"],["hungry","nälkäinen","😋"],["scared","peloissaan","😨"]],
+ s:[["I am happy","Olen iloinen",["is","you"]],["The dog is tired","Koira on väsynyt",["am","I"]],["I am not angry","En ole vihainen",["is","no"]]],
+ g:[]},
+{k:'luonto',p:0,n:"Luonto",i:'🌳',
+ w:[["sun","aurinko","☀️"],["moon","kuu","🌙"],["tree","puu","🌳"],["flower","kukka","🌸"],["water","vesi","💧"],["mountain","vuori","⛰️"]],
+ s:[["The sun is yellow","Aurinko on keltainen",["am","I"]],["I see a tree","Näen puun",["is","you"]],["The flower is white","Kukka on valkoinen",["have","am"]]],
+ g:[]},
+{k:'perhe',p:3,n:"Perhe",i:'👪',
+ w:[["mother","äiti","👩"],["father","isä","👨"],["sister","sisko","👧"],["brother","veli","👦"],["baby","vauva","👶"],["grandmother","isoäiti","👵"]],
+ s:[["This is my mother","Tämä on minun äitini"],["I have two brothers","Minulla on kaksi veljeä"],["My sister likes cheese","Siskoni pitää juustosta"]],
+ g:[["My father ___ a car.","Isälläni on auto.",["has","have"]],["The baby ___ small.","Vauva on pieni.",["is","are"]]]},
+{k:'ruoka',p:3,n:"Ruoka",i:'🍎',
+ w:[["apple","omena","🍎"],["bread","leipä","🍞"],["milk","maito","🥛"],["cheese","juusto","🧀"],["banana","banaani","🍌"],["egg","kananmuna","🥚"]],
+ s:[["I like bananas","Pidän banaaneista"],["I drink milk","Juon maitoa"],["The apple is green","Omena on vihreä"]],
+ g:[["I have ___ apple.","Minulla on omena.",["an","a"]],["She ___ milk.","Hän juo maitoa.",["drinks","drink"]]]},
+{k:'luvut3',p:3,n:"Lisää numeroita",i:'🔢',
+ w:[["six","kuusi","6️⃣"],["seven","seitsemän","7️⃣"],["eight","kahdeksan","8️⃣"],["nine","yhdeksän","9️⃣"],["eleven","yksitoista","11"],["twelve","kaksitoista","12"]],
+ s:[["I am nine years old","Olen yhdeksänvuotias",["is","year"]],["There are seven days in a week","Viikossa on seitsemän päivää",["is","day"]],["My brother is twelve","Veljeni on kaksitoista",["are","years"]]],
+ g:[["I have eight ___.","Minulla on kahdeksan kynää.",["pencils","pencil"]],["How ___ are you?","Kuinka vanha olet?",["old","many"]]]},
+{k:'koulu',p:3,n:"Koulu",i:'🏫',
+ w:[["school","koulu","🏫"],["teacher","opettaja","🧑‍🏫"],["pencil","lyijykynä","✏️"],["bag","laukku","🎒"],["scissors","sakset","✂️"],["ruler","viivain","📏"]],
+ s:[["I go to school","Menen kouluun",["goes","at"]],["My teacher is nice","Opettajani on mukava",["are","a"]],["Can I have a pencil","Saanko lyijykynän",["has","an"]]],
+ g:[["The pencil is ___ the bag.","Lyijykynä on laukussa.",["in","on"]],["We ___ to school every day.","Menemme kouluun joka päivä.",["go","goes"]]]},
+{k:'koti',p:3,n:"Koti",i:'🏠',
+ w:[["house","talo","🏠"],["bed","sänky","🛏️"],["chair","tuoli","🪑"],["door","ovi","🚪"],["book","kirja","📖"],["key","avain","🔑"]],
+ s:[["This is my house","Tämä on minun taloni"],["The book is on the chair","Kirja on tuolilla"],["Where is my key","Missä avaimeni on",["are","the"]]],
+ g:[["The cat is ___ the bed.","Kissa on sängyn alla.",["under","on"]],["The books ___ new.","Kirjat ovat uusia.",["are","is"]]]},
+{k:'tavarat',p:3,n:"Kodin tavarat",i:'🛋️',
+ w:[["sofa","sohva","🛋️"],["lamp","lamppu","💡"],["picture","taulu","🖼️"],["shower","suihku","🚿"],["toilet","vessa","🚽"],["basket","kori","🧺"]],
+ s:[["The lamp is on the table","Lamppu on pöydällä",["in","are"]],["The cat sleeps on the sofa","Kissa nukkuu sohvalla",["sleep","are"]],["Where is the toilet","Missä vessa on",["are","a"]]],
+ g:[["The ball is ___ the sofa.","Pallo on sohvan alla.",["under","on"]],["There ___ two pictures on the wall.","Seinällä on kaksi taulua.",["are","is"]]]},
+{k:'keho',p:3,n:"Keho",i:'✋',
+ w:[["hand","käsi","✋"],["foot","jalkaterä","🦶"],["eye","silmä","👁️"],["ear","korva","👂"],["nose","nenä","👃"],["mouth","suu","👄"]],
+ s:[["I have two hands","Minulla on kaksi kättä"],["My nose is cold","Nenäni on kylmä"],["Close your eyes","Sulje silmäsi",["my","eye"]]],
+ g:[["My eyes ___ blue.","Silmäni ovat siniset.",["are","is"]],["I have two ___.","Minulla on kaksi jalkaa.",["feet","foots"]]]},
+{k:'adj3',p:3,n:"Iso vai pieni?",i:'🐘',
+ w:[["big","iso","🐘"],["small","pieni","🐭"],["fast","nopea","🐆"],["slow","hidas","🐌"],["new","uusi","✨"],["old","vanha","🏚️"]],
+ s:[["The elephant is big","Norsu on iso",["are","small"]],["My bike is new","Pyöräni on uusi",["old","are"]],["The snail is very slow","Etana on hyvin hidas",["fast","are"]]],
+ g:[["A horse is ___ than a dog.","Hevonen on isompi kuin koira.",["bigger","big"]],["My grandmother is ___.","Isoäitini on vanha.",["old","new"]]]},
+{k:'verbit3',p:3,n:"Mitä teet?",i:'🏃',
+ w:[["run","juosta","🏃"],["eat","syödä","🍽️"],["drink","juoda","🥤"],["sleep","nukkua","🛌"],["jump","hypätä","🤸"],["play","pelata","🎮"]],
+ s:[["I can run fast","Osaan juosta nopeasti",["runs","am"]],["The baby sleeps in a bed","Vauva nukkuu sängyssä",["sleep","on"]],["We drink milk at school","Juomme maitoa koulussa",["drinks","on"]]],
+ g:[["The frog can ___.","Sammakko osaa hypätä.",["jump","jumps"]],["She ___ an apple.","Hän syö omenan.",["eats","eat"]]]},
+{k:'liikenne',p:3,n:"Liikenne",i:'🚗',
+ w:[["car","auto","🚗"],["bus","bussi","🚌"],["train","juna","🚆"],["bike","pyörä","🚲"],["boat","vene","⛵"],["plane","lentokone","✈️"]],
+ s:[["The train is very fast","Juna on hyvin nopea",["are","many"]],["We go by bus","Menemme bussilla",["in","goes"]],["I can ride a bike","Osaan ajaa pyörällä",["rides","am"]]],
+ g:[["He ___ a blue car.","Hänellä on sininen auto.",["has","have"]],["I go to school ___ bus.","Menen kouluun bussilla.",["by","in"]]]},
+{k:'saa3',p:3,n:"Millainen sää?",i:'☀️',
+ w:[["sunny","aurinkoinen","☀️"],["rainy","sateinen","🌧️"],["windy","tuulinen","💨"],["snowy","luminen","🌨️"],["hot","kuuma","🥵"],["cold","kylmä","🥶"]],
+ s:[["It is sunny today","Tänään on aurinkoista",["are","sun"]],["It is cold in winter","Talvella on kylmä",["are","at"]],["I like snowy days","Pidän lumisista päivistä",["snow","day"]]],
+ g:[["It ___ windy today.","Tänään tuulee.",["is","are"]],["It is very ___ in summer.","Kesällä on hyvin kuuma.",["hot","cold"]]]},
+{k:'paikat',p:3,n:"Paikat",i:'🏖️',
+ w:[["park","puisto","🏞️"],["beach","ranta","🏖️"],["zoo","eläintarha","🦓"],["cinema","elokuvateatteri","🍿"],["swimming pool","uima-allas","🏊"],["playground","leikkipuisto","🛝"]],
+ s:[["We are in the park","Olemme puistossa",["is","a"]],["They go to the beach","He menevät rannalle",["goes","on"]],["I see a lion at the zoo","Näen leijonan eläintarhassa",["sees","an"]]],
+ g:[["We go ___ the cinema.","Menemme elokuvateatteriin.",["to","in"]],["The children ___ in the playground.","Lapset ovat leikkipuistossa.",["are","is"]]]},
+{k:'viikko',p:4,n:"Viikonpäivät",i:'📅',
+ w:[["Monday","maanantai","ma"],["Tuesday","tiistai","ti"],["Wednesday","keskiviikko","ke"],["Thursday","torstai","to"],["Friday","perjantai","pe"],["Saturday","lauantai","la"]],
+ s:[["Sunday is my favourite day","Sunnuntai on lempipäiväni",["are","days"]],["I have football on Tuesday","Minulla on jalkapalloa tiistaina",["in","has"]],["See you on Friday","Nähdään perjantaina",["at","saw"]]],
+ g:[["We play ___ Saturday.","Pelaamme lauantaina.",["on","in","at"]],["Today ___ Monday.","Tänään on maanantai.",["is","are","has"]]]},
+{k:'kello',p:4,n:"Kellonajat",i:'🕒',
+ w:[["two o'clock","kello kaksi","🕑"],["five o'clock","kello viisi","🕔"],["half past two","puoli kolme","🕝"],["nine o'clock","kello yhdeksän","🕘"],["half past five","puoli kuusi","🕠"],["half past nine","puoli kymmenen","🕤"]],
+ s:[["What time is it","Mitä kello on",["are","clock"]],["School starts at nine","Koulu alkaa yhdeksältä",["start","on"]],["I go to bed at half past eight","Menen nukkumaan puoli yhdeksältä",["nine","goes"]]],
+ g:[["I wake up ___ seven.","Herään seitsemältä.",["at","on","in"]],["It is half past ___.","Kello on puoli viisi.",["four","five","six"]]]},
+{k:'paiva',p:4,n:"Aamusta iltaan",i:'🌅',
+ w:[["morning","aamu","🌅"],["afternoon","iltapäivä","🌤️"],["evening","ilta","🌇"],["breakfast","aamiainen","🥣"],["lunch","lounas","🍱"],["dinner","päivällinen","🍽️"]],
+ s:[["I eat breakfast in the morning","Syön aamiaista aamulla",["eats","at"]],["We have dinner at five","Syömme päivällistä viideltä",["has","in"]],["What do you do in the evening","Mitä teet illalla",["does","on"]]],
+ g:[["I brush my teeth ___ the morning.","Harjaan hampaat aamulla.",["in","on","at"]],["She ___ lunch at school.","Hän syö lounaan koulussa.",["has","have","having"]]]},
+{k:'kk1',p:4,n:"Kuukaudet: tammi–kesä",i:'⛄',
+ w:[["January","tammikuu","⛄"],["February","helmikuu","🎿"],["March","maaliskuu","💧"],["April","huhtikuu","🌱"],["May","toukokuu","🎓"],["June","kesäkuu","☀️"]],
+ s:[["My birthday is in May","Syntymäpäiväni on toukokuussa",["on","are"]],["January is the first month","Tammikuu on ensimmäinen kuukausi",["one","are"]],["It is still cold in March","Maaliskuussa on yhä kylmä",["on","are"]]],
+ g:[["The summer holiday starts ___ June.","Kesäloma alkaa kesäkuussa.",["in","on","at"]],["February is the ___ month.","Helmikuu on toinen kuukausi.",["second","two","first"]]]},
+{k:'kk2',p:4,n:"Kuukaudet: heinä–joulu",i:'🍂',
+ w:[["July","heinäkuu","🏖️"],["August","elokuu","🫐"],["September","syyskuu","🍂"],["October","lokakuu","🌧️"],["November","marraskuu","🌫️"],["December","joulukuu","🎄"]],
+ s:[["School starts in August","Koulu alkaa elokuussa",["on","start"]],["We swim a lot in July","Uimme paljon heinäkuussa",["swims","at"]],["December is the last month of the year","Joulukuu on vuoden viimeinen kuukausi",["first","are"]]],
+ g:[["It ___ a lot in October.","Lokakuussa sataa paljon.",["rains","rain","raining"]],["Is your birthday ___ September?","Onko syntymäpäiväsi syyskuussa?",["in","on","at"]]]},
+{k:'vuodenajat',p:4,n:"Vuodenajat",i:'🌷',
+ w:[["spring","kevät","🌷"],["summer","kesä","🌞"],["autumn","syksy","🍁"],["winter","talvi","❄️"],["holiday","loma","🧳"],["weather","sää","🌦️"]],
+ s:[["I like summer best","Pidän eniten kesästä",["likes","good"]],["There is a lot of snow in winter","Talvella on paljon lunta",["are","many"]],["The weather is nice in spring","Keväällä on mukava sää",["are","on"]]],
+ g:[["The birds come back ___ spring.","Linnut palaavat keväällä.",["in","on","at"]],["Summer is ___ than autumn.","Kesä on lämpimämpi kuin syksy.",["warmer","warm","warmest"]]]},
+{k:'luvut4',p:4,n:"Isot luvut",i:'💯',
+ w:[["twenty","kaksikymmentä","20"],["thirty","kolmekymmentä","30"],["fifty","viisikymmentä","50"],["hundred","sata","100"],["thousand","tuhat","1000"],["first","ensimmäinen","🥇"]],
+ s:[["There are thirty pupils in my class","Luokallani on kolmekymmentä oppilasta",["is","pupil"]],["My father is fifty years old","Isäni on viisikymmentävuotias",["year","are"]],["I was first in the race","Olin kilpailussa ensimmäinen",["one","am"]]],
+ g:[["Ten plus ten is ___.","Kymmenen plus kymmenen on kaksikymmentä.",["twenty","twelve","thirty"]],["A year ___ twelve months.","Vuodessa on kaksitoista kuukautta.",["has","have","is"]]]},
+{k:'maatila',p:4,n:"Maatilalla",i:'🚜',
+ w:[["pig","sika","🐷"],["sheep","lammas","🐑"],["duck","ankka","🦆"],["hen","kana","🐔"],["goat","vuohi","🐐"],["tractor","traktori","🚜"]],
+ s:[["I see two pigs","Näen kaksi sikaa",["is","one"]],["The duck is yellow","Ankka on keltainen",["I","see"]],["The tractor is big","Traktori on iso",["have","two"]]],
+ g:[["The sheep ___ eating grass.","Lammas syö ruohoa.",["is","am","be"]],["Hens ___ eggs.","Kanat munivat munia.",["lay","lays","laying"]]]},
+{k:'vaatteet',p:4,n:"Vaatteet",i:'👕',
+ w:[["shirt","paita","👕"],["trousers","housut","👖"],["socks","sukat","🧦"],["scarf","huivi","🧣"],["gloves","hanskat","🧤"],["cap","lippis","🧢"]],
+ s:[["My socks are green","Sukkani ovat vihreät",["is","sock"]],["I need a scarf","Tarvitsen huivin",["an","needs"]],["Where are my gloves","Missä hanskani ovat",["is","glove"]]],
+ g:[["My trousers ___ black.","Housuni ovat mustat.",["are","is"]],["This shirt ___ too big.","Tämä paita on liian iso.",["is","are"]]]},
+{k:'verbit4',p:4,n:"Lisää tekemistä",i:'✍️',
+ w:[["write","kirjoittaa","✍️"],["sing","laulaa","🎤"],["draw","piirtää","🖍️"],["listen","kuunnella","🎧"],["speak","puhua","🗣️"],["think","ajatella","🤔"]],
+ s:[["She is writing a letter","Hän kirjoittaa kirjettä",["write","are"]],["Do you speak English","Puhutko englantia",["does","speaks"]],["I do not think so","En usko niin",["am","thinks"]]],
+ g:[["He ___ a picture of a horse.","Hän piirtää kuvan hevosesta.",["draws","draw","drawing"]],["We are ___ a song.","Laulamme laulua.",["singing","sing","sings"]]]},
+{k:'varikas',p:4,n:"Lisää värejä",i:'🌈',
+ w:[["purple","violetti","🟣"],["orange","oranssi","🟠"],["brown","ruskea","🟤"],["rainbow","sateenkaari","🌈"],["star","tähti","⭐"],["dress","mekko","👗"]],
+ s:[["My new jacket is dark blue","Uusi takkini on tummansininen",["light","are"]],["The leaves turn yellow in autumn","Lehdet muuttuvat keltaisiksi syksyllä",["turns","on"]],["Which colour do you like best","Mistä väristä pidät eniten",["does","likes"]]],
+ g:[["There are seven colours ___ the rainbow.","Sateenkaaressa on seitsemän väriä.",["in","on","at"]],["These shoes ___ brown.","Nämä kengät ovat ruskeat.",["are","is","be"]]]},
+{k:'kotona',p:4,n:"Kotipuuhia",i:'🪟',
+ w:[["window","ikkuna","🪟"],["mirror","peili","🪞"],["bathtub","kylpyamme","🛁"],["candle","kynttilä","🕯️"],["clock","kello","🕰️"],["umbrella","sateenvarjo","☂️"]],
+ s:[["The keys are under the bed","Avaimet ovat sängyn alla",["is","on"]],["My sister is reading in the kitchen","Siskoni lukee keittiössä",["read","at"]],["Can you open the window","Voitko avata ikkunan",["opens","are"]]],
+ g:[["The clock is ___ the wall.","Kello on seinällä.",["on","in","under"]],["We ___ cleaning the house now.","Siivoamme nyt taloa.",["are","is","do"]]]},
+{k:'sairaus',p:4,n:"Kipeänä",i:'🤒',
+ w:[["headache","päänsärky","🤕"],["fever","kuume","🤒"],["cough","yskä","😷"],["medicine","lääke","💊"],["plaster","laastari","🩹"],["nurse","sairaanhoitaja","🧑‍⚕️"]],
+ s:[["I have a headache","Päätäni särkee",["am","has"]],["You should stay in bed","Sinun pitäisi pysyä sängyssä",["stays","on"]],["She has a high fever","Hänellä on korkea kuume",["have","is"]]],
+ g:[["He ___ a cough.","Hänellä on yskä.",["has","have","is"]],["I am not ___ well.","En voi hyvin.",["feeling","feel","feels"]]]},
+{k:'maat4',p:4,n:"Pohjoiset maat",i:'🇫🇮',
+ w:[["Finland","Suomi","🇫🇮"],["Sweden","Ruotsi","🇸🇪"],["Norway","Norja","🇳🇴"],["Estonia","Viro","🇪🇪"],["Denmark","Tanska","🇩🇰"],["Iceland","Islanti","🇮🇸"]],
+ s:[["I come from Finland","Olen kotoisin Suomesta",["comes","in"]],["We went to Estonia by boat","Menimme Viroon laivalla",["go","on"]],["Iceland is an island","Islanti on saari",["a","are"]]],
+ g:[["She lives ___ Sweden.","Hän asuu Ruotsissa.",["in","at","on"]],["Where ___ you from?","Mistä olet kotoisin?",["are","is","do"]]]},
+{k:'metsa',p:4,n:"Metsässä",i:'🌲',
+ w:[["squirrel","orava","🐿️"],["hedgehog","siili","🦔"],["butterfly","perhonen","🦋"],["turtle","kilpikonna","🐢"],["rabbit","kani","🐰"],["wolf","susi","🐺"]],
+ s:[["The rabbit is faster than the turtle","Kani on nopeampi kuin kilpikonna",["fast","then"]],["Wolves do not eat apples","Sudet eivät syö omenoita",["does","eats"]],["I saw a squirrel in the tree","Näin oravan puussa",["see","on"]]],
+ g:[["She ___ two rabbits.","Hänellä on kaksi kania.",["has","have","is"]],["The butterfly ___ flying.","Perhonen lentää.",["is","are","has"]]]},
+{k:'kaupunki',p:4,n:"Kaupungilla",i:'🏙️',
+ w:[["library","kirjasto","📚"],["hospital","sairaala","🏥"],["shop","kauppa","🏪"],["bridge","silta","🌉"],["museum","museo","🏛️"],["traffic lights","liikennevalot","🚦"]],
+ s:[["The library is next to the shop","Kirjasto on kaupan vieressä",["on","are"]],["How do I get to the museum","Miten pääsen museoon",["does","gets"]],["We walked across the bridge","Kävelimme sillan yli",["walk","in"]]],
+ g:[["There ___ a hospital near here.","Täällä lähellä on sairaala.",["is","are","has"]],["Turn left ___ the traffic lights.","Käänny liikennevaloissa vasemmalle.",["at","of","to"]]]},
+{k:'ammatit',p:4,n:"Ammatit",i:'🧑‍🚒',
+ w:[["doctor","lääkäri","🧑‍⚕️"],["firefighter","palomies","🧑‍🚒"],["farmer","maanviljelijä","🧑‍🌾"],["cook","kokki","🧑‍🍳"],["pilot","lentäjä","🧑‍✈️"],["police officer","poliisi","👮"]],
+ s:[["I want to be a doctor","Haluan lääkäriksi",["wants","am"]],["My uncle works as a pilot","Setäni työskentelee lentäjänä",["work","is"]],["The farmer gets up very early","Maanviljelijä nousee hyvin aikaisin",["get","at"]]],
+ g:[["She wants ___ a cook.","Hän haluaa kokiksi.",["to be","be","is"]],["Firefighters ___ people.","Palomiehet auttavat ihmisiä.",["help","helps","helping"]]]},
+{k:'harrastus',p:5,n:"Harrastukset",i:'🎵',
+ w:[["football","jalkapallo","⚽"],["music","musiikki","🎵"],["swimming","uinti","🏊"],["dancing","tanssi","💃"],["painting","maalaaminen","🎨"],["reading","lukeminen","📚"]],
+ s:[["I like swimming","Pidän uimisesta",["swim","am"]],["She plays football","Hän pelaa jalkapalloa",["play","is"]],["We listen to music","Kuuntelemme musiikkia",["listens","at"]]],
+ g:[["I can ___.","Osaan uida.",["swim","swimming"]],["They ___ football.","He pelaavat jalkapalloa.",["play","plays"]]]},
+{k:'liikunta',p:5,n:"Urheilu",i:'🏒',
+ w:[["tennis","tennis","🎾"],["ice hockey","jääkiekko","🏒"],["skiing","hiihto","⛷️"],["skating","luistelu","⛸️"],["cycling","pyöräily","🚴"],["basketball","koripallo","🏀"]],
+ s:[["My team won the game","Joukkueeni voitti pelin",["win","are"]],["Skiing is more fun than running","Hiihto on hauskempaa kuin juokseminen",["then","most"]],["He has played tennis for two years","Hän on pelannut tennistä kaksi vuotta",["play","have"]]],
+ g:[["I am good ___ skating.","Olen hyvä luistelemaan.",["at","in","on"]],["We ___ ice hockey every Sunday.","Pelaamme jääkiekkoa joka sunnuntai.",["play","plays","playing"]]]},
+{k:'musiikki',p:5,n:"Musiikki",i:'🎸',
+ w:[["guitar","kitara","🎸"],["piano","piano","🎹"],["drums","rummut","🥁"],["violin","viulu","🎻"],["trumpet","trumpetti","🎺"],["singer","laulaja","🧑‍🎤"]],
+ s:[["She can play the violin very well","Hän osaa soittaa viulua oikein hyvin",["plays","good"]],["I have been to a concert","Olen käynyt konsertissa",["was","an"]],["The drums are too loud","Rummut ovat liian kovalla",["is","to"]]],
+ g:[["He is ___ the guitar.","Hän soittaa kitaraa.",["playing","play","plays"]],["Who is your ___ singer?","Kuka on lempilaulajasi?",["favourite","most","like"]]]},
+{k:'tietokone',p:5,n:"Tietokone",i:'💻',
+ w:[["computer","tietokone","💻"],["keyboard","näppäimistö","⌨️"],["mouse","hiiri","🖱️"],["screen","näyttö","🖥️"],["password","salasana","🔒"],["printer","tulostin","🖨️"]],
+ s:[["Do not tell anyone your password","Älä kerro kenellekään salasanaasi",["tells","no"]],["My computer is not working","Tietokoneeni ei toimi",["work","does"]],["Click the button with the mouse","Napsauta painiketta hiirellä",["clicks","on"]]],
+ g:[["I ___ my homework on the computer yesterday.","Tein läksyni tietokoneella eilen.",["did","do","done"]],["The screen ___ black.","Näyttö muuttui mustaksi.",["went","go","gone"]]]},
+{k:'esineet',p:5,n:"Esineet",i:'👓',
+ w:[["glasses","silmälasit","👓"],["phone","puhelin","📱"],["wallet","lompakko","👛"],["camera","kamera","📷"],["watch","rannekello","⌚"],["letter","kirje","✉️"]],
+ s:[["I cannot find my glasses","En löydä silmälasejani",["finds","not"]],["Whose phone is this","Kenen puhelin tämä on",["Who","are"]],["She took photos with her camera","Hän otti valokuvia kamerallaan",["takes","his"]]],
+ g:[["These glasses are ___.","Nämä silmälasit ovat minun.",["mine","my","me"]],["He ___ his wallet on the bus.","Hän unohti lompakkonsa bussiin.",["left","leave","leaves"]]]},
+{k:'kielet',p:5,n:"Kielet",i:'💬',
+ w:[["Finnish","suomi","🇫🇮"],["English","englanti","🇬🇧"],["Swedish","ruotsi","🇸🇪"],["German","saksa","🇩🇪"],["French","ranska","🇫🇷"],["Spanish","espanja","🇪🇸"]],
+ s:[["She speaks three languages","Hän puhuu kolmea kieltä",["speak","language"]],["How do you say this in Swedish","Miten tämä sanotaan ruotsiksi",["says","on"]],["English is spoken all over the world","Englantia puhutaan kaikkialla maailmassa",["speak","are"]]],
+ g:[["I am ___ Spanish.","Opiskelen espanjaa.",["learning","learn","learns"]],["He ___ understand German.","Hän ei ymmärrä saksaa.",["doesn't","don't","isn't"]]]},
+{k:'maat5',p:5,n:"Maailman maita",i:'🌍',
+ w:[["Germany","Saksa","🇩🇪"],["France","Ranska","🇫🇷"],["Spain","Espanja","🇪🇸"],["Italy","Italia","🇮🇹"],["Britain","Britannia","🇬🇧"],["the United States","Yhdysvallat","🇺🇸"]],
+ s:[["Paris is the capital of France","Pariisi on Ranskan pääkaupunki",["from","are"]],["Spain is warmer than Finland","Espanja on lämpimämpi kuin Suomi",["warm","then"]],["Have you ever been to Italy","Oletko koskaan käynyt Italiassa",["was","has"]]],
+ g:[["They ___ to Germany last summer.","He matkustivat Saksaan viime kesänä.",["travelled","travel","travels"]],["London is the ___ city in Britain.","Lontoo on Britannian suurin kaupunki.",["biggest","bigger","big"]]]},
+{k:'valineet',p:5,n:"Keittiövälineet",i:'🍴',
+ w:[["knife","veitsi","🔪"],["fork","haarukka","🍴"],["spoon","lusikka","🥄"],["plate","lautanen","🍽️"],["cup","kuppi","☕"],["frying pan","paistinpannu","🍳"]],
+ s:[["Could you pass me a spoon","Voisitko ojentaa minulle lusikan",["passed","my"]],["The plates are in the cupboard","Lautaset ovat kaapissa",["is","plate"]],["Be careful with the knife","Ole varovainen veitsen kanssa",["care","are"]]],
+ g:[["There are ___ forks on the table.","Pöydällä on joitakin haarukoita.",["some","any","a"]],["I ___ a cup of tea yesterday.","Join eilen kupin teetä.",["drank","drink","drinks"]]]},
+{k:'otokat',p:5,n:"Ötökät",i:'🐞',
+ w:[["ant","muurahainen","🐜"],["bee","mehiläinen","🐝"],["spider","hämähäkki","🕷️"],["mosquito","hyttynen","🦟"],["ladybird","leppäkerttu","🐞"],["worm","mato","🪱"]],
+ s:[["A spider has eight legs","Hämähäkillä on kahdeksan jalkaa",["have","leg"]],["Bees make honey","Mehiläiset tekevät hunajaa",["makes","are"]],["There are too many mosquitoes here","Täällä on liian monta hyttystä",["much","is"]]],
+ g:[["How ___ legs does an ant have?","Montako jalkaa muurahaisella on?",["many","much","old"]],["A bee ___ fly.","Mehiläinen osaa lentää.",["can","cans","is"]]]},
+{k:'villi',p:5,n:"Villieläimet",i:'🦁',
+ w:[["bear","karhu","🐻"],["fox","kettu","🦊"],["lion","leijona","🦁"],["elephant","norsu","🐘"],["monkey","apina","🐒"],["penguin","pingviini","🐧"]],
+ s:[["The elephant is the largest land animal","Norsu on suurin maaeläin",["larger","are"]],["Penguins cannot fly","Pingviinit eivät osaa lentää",["flies","are"]],["The fox ran into the forest","Kettu juoksi metsään",["run","at"]]],
+ g:[["Bears ___ in winter.","Karhut nukkuvat talvella.",["sleep","sleeps","sleeping"]],["The monkey is ___ a banana.","Apina syö banaania.",["eating","eat","eats"]]]},
+{k:'retki',p:5,n:"Retkeily",i:'⛺',
+ w:[["tent","teltta","⛺"],["campfire","nuotio","🔥"],["map","kartta","🗺️"],["compass","kompassi","🧭"],["backpack","reppu","🎒"],["torch","taskulamppu","🔦"]],
+ s:[["We slept in a tent last night","Nukuimme teltassa viime yönä",["sleep","at"]],["Do not forget the map","Älä unohda karttaa",["forgot","no"]],["We sat around the campfire","Istuimme nuotion ympärillä",["sit","under"]]],
+ g:[["We ___ ten kilometres yesterday.","Kävelimme eilen kymmenen kilometriä.",["walked","walk","walks"]],["Is there ___ water in the bottle?","Onko pullossa vettä?",["any","a","many"]]]},
+{k:'juhlat',p:5,n:"Juhlat",i:'🎄',
+ w:[["Christmas","joulu","🎄"],["birthday","syntymäpäivä","🎂"],["present","lahja","🎁"],["fireworks","ilotulitus","🎆"],["Easter","pääsiäinen","🐣"],["party","juhlat","🎉"]],
+ s:[["My birthday is in December","Syntymäpäiväni on joulukuussa",["on","are"]],["She got a present from her grandmother","Hän sai lahjan isoäidiltään",["get","his"]],["We are going to have a party","Aiomme pitää juhlat",["is","has"]]],
+ g:[["Christmas is ___ December.","Joulu on joulukuussa.",["in","on","at"]],["We ___ fireworks last night.","Näimme ilotulituksen eilen illalla.",["saw","see","seen"]]]},
+{k:'adj5',p:5,n:"Vertaillaan",i:'⚖️',
+ w:[["beautiful","kaunis","🌹"],["dangerous","vaarallinen","⚠️"],["heavy","painava","🏋️"],["expensive","kallis","💎"],["boring","tylsä","🥱"],["easy","helppo","👌"]],
+ s:[["This book is more interesting than that one","Tämä kirja on kiinnostavampi kuin tuo",["most","then"]],["The bag is too heavy for me","Laukku on minulle liian painava",["to","my"]],["It was the most beautiful day of the summer","Se oli kesän kaunein päivä",["more","were"]]],
+ g:[["This phone is ___ expensive than mine.","Tämä puhelin on kalliimpi kuin minun.",["more","most","very"]],["The test was ___ than I thought.","Koe oli helpompi kuin luulin.",["easier","easy","easiest"]]]},
+{k:'mennyt1',p:5,n:"Mitä tapahtui? Säännölliset verbit",i:'⏪',
+ w:[["walked","käveli","🚶"],["played","pelasi","🎮"],["cooked","kokkasi","🍳"],["helped","auttoi","🤝"],["opened","avasi","🔓"],["stopped","pysähtyi","🛑"]],
+ s:[["We walked home after school","Kävelimme kotiin koulun jälkeen",["walk","before"]],["She helped me with my homework","Hän auttoi minua läksyissäni",["help","I"]],["Did you play football yesterday","Pelasitko eilen jalkapalloa",["played","Do"]]],
+ g:[["The bus ___ here.","Bussi pysähtyi tähän.",["stopped","stoped","stopping"]],["He ___ open the door.","Hän ei avannut ovea.",["didn't","doesn't","wasn't"]]]},
+{k:'mennyt2',p:5,n:"Mitä tapahtui? Epäsäännölliset verbit",i:'🕰️',
+ w:[["went","meni","🚶"],["saw","näki","👀"],["ate","söi","🍽️"],["bought","osti","🛍️"],["made","teki","🔨"],["came","tuli","🏠"]],
+ s:[["I went to the cinema on Friday","Kävin elokuvissa perjantaina",["go","at"]],["She bought a new jacket","Hän osti uuden takin",["buy","an"]],["We made a cake for my mother","Teimme kakun äidilleni",["make","me"]]],
+ g:[["He ___ home late.","Hän tuli kotiin myöhään.",["came","come","comed"]],["I ___ not see you.","En nähnyt sinua.",["did","do","was"]]]},
+{k:'keittio',p:6,n:"Keittiössä",i:'🥞',
+ w:[["strawberry","mansikka","🍓"],["potato","peruna","🥔"],["carrot","porkkana","🥕"],["mushroom","sieni","🍄"],["sandwich","voileipä","🥪"],["pancake","pannukakku","🥞"]],
+ s:[["We are making pancakes for breakfast","Teemme pannukakkuja aamiaiseksi",["is","make"]],["I would like a glass of water","Haluaisin lasin vettä",["want","an"]],["He does not like mushrooms","Hän ei pidä sienistä",["do","likes"]]],
+ g:[["There ___ three carrots on the table.","Pöydällä on kolme porkkanaa.",["are","is","have"]],["Yesterday I ___ a sandwich.","Eilen söin voileivän.",["ate","eat","eating"]]]},
+{k:'kotityot',p:6,n:"Kotityöt",i:'🧹',
+ w:[["clean","siivota","🧹"],["wash the dishes","tiskata","🍽️"],["do the laundry","pestä pyykkiä","🧺"],["make the bed","pedata sänky","🛏️"],["take out the rubbish","viedä roskat","🗑️"],["feed the cat","ruokkia kissa","🐈"]],
+ s:[["I have to clean my room today","Minun täytyy siivota huoneeni tänään",["cleaning","has"]],["Whose turn is it to wash the dishes","Kenen vuoro on tiskata",["Who","washing"]],["He forgot to feed the cat","Hän unohti ruokkia kissan",["forget","feeding"]]],
+ g:[["Have you ___ your bed yet?","Oletko jo pedannut sänkysi?",["made","make","making"]],["You ___ do it now.","Sinun ei tarvitse tehdä sitä nyt.",["don't have to","mustn't","can't"]]]},
+{k:'kierratys',p:6,n:"Kierrätys",i:'♻️',
+ w:[["recycle","kierrättää","♻️"],["bottle","pullo","🍾"],["paper","paperi","📄"],["plastic","muovi","🥤"],["can","tölkki","🥫"],["battery","paristo","🔋"]],
+ s:[["We should recycle more plastic","Meidän pitäisi kierrättää enemmän muovia",["recycles","much"]],["You can return empty bottles to the shop","Voit palauttaa tyhjät pullot kauppaan",["returns","at"]],["Do not throw batteries in the bin","Älä heitä paristoja roskikseen",["threw","no"]]],
+ g:[["Paper is made ___ wood.","Paperi valmistetaan puusta.",["from","by","at"]],["If we recycle, we ___ nature.","Jos kierrätämme, autamme luontoa.",["help","helps","helping"]]]},
+{k:'rakennus',p:6,n:"Rakennukset",i:'🏰',
+ w:[["castle","linna","🏰"],["church","kirkko","⛪"],["factory","tehdas","🏭"],["tower","torni","🗼"],["airport","lentokenttä","🛫"],["stadium","stadion","🏟️"]],
+ s:[["The castle was built in the Middle Ages","Linna rakennettiin keskiajalla",["build","were"]],["How far is the airport from here","Kuinka kaukana lentokenttä on täältä",["long","are"]],["The tower is higher than the church","Torni on korkeampi kuin kirkko",["high","then"]]],
+ g:[["My aunt works ___ a factory.","Tätini työskentelee tehtaassa.",["in","on","of"]],["The stadium ___ built last year.","Stadion rakennettiin viime vuonna.",["was","were","is"]]]},
+{k:'televisio',p:6,n:"Televisio",i:'📺',
+ w:[["news","uutiset","📰"],["film","elokuva","🎬"],["actor","näyttelijä","🎭"],["cartoon","piirretty","🦸"],["remote control","kaukosäädin","🎛️"],["channel","kanava","📺"]],
+ s:[["What is on television tonight","Mitä televisiosta tulee tänä iltana",["in","are"]],["I have never seen that film","En ole koskaan nähnyt tuota elokuvaa",["saw","has"]],["Who is the best actor in the world","Kuka on maailman paras näyttelijä",["good","of"]]],
+ g:[["The news ___ at half past eight.","Uutiset alkavat puoli yhdeksältä.",["starts","start","starting"]],["I was ___ a film when you called.","Katsoin elokuvaa, kun soitit.",["watching","watched","watch"]]]},
+{k:'saa',p:6,n:"Sää ja vaatteet",i:'🌧️',
+ w:[["rain","sade","🌧️"],["snow","lumi","❄️"],["wind","tuuli","💨"],["jacket","takki","🧥"],["shoes","kengät","👟"],["hat","hattu","🎩"]],
+ s:[["It is raining so take your jacket","Sataa joten ota takkisi",["rain","taking"]],["We played in the snow","Leikimme lumessa",["play","on"]],["The wind is very strong today","Tuuli on tänään hyvin voimakas",["are","winds"]]],
+ g:[["Where ___ my shoes?","Missä kenkäni ovat?",["are","is","do"]],["It ___ cold yesterday.","Eilen oli kylmä.",["was","is","were"]]]},
+{k:'ilmiot',p:6,n:"Luonnonilmiöt",i:'⚡',
+ w:[["storm","myrsky","⛈️"],["lightning","salama","⚡"],["flood","tulva","🌊"],["volcano","tulivuori","🌋"],["northern lights","revontulet","🌌"],["fog","sumu","🌫️"]],
+ s:[["The storm destroyed many houses","Myrsky tuhosi monta taloa",["destroys","much"]],["We saw the northern lights last night","Näimme revontulet viime yönä",["seen","at"]],["The volcano has not erupted for years","Tulivuori ei ole purkautunut vuosiin",["have","since"]]],
+ g:[["It was so ___ that we could not see.","Oli niin sumuista, ettemme nähneet.",["foggy","fog","fogs"]],["The lightning ___ a tree.","Salama iski puuhun.",["hit","hitted","hitting"]]]},
+{k:'avaruus',p:6,n:"Avaruus",i:'🚀',
+ w:[["space","avaruus","🌌"],["rocket","raketti","🚀"],["planet","planeetta","🪐"],["Earth","maapallo","🌍"],["astronaut","astronautti","🧑‍🚀"],["telescope","kaukoputki","🔭"]],
+ s:[["The Earth goes around the Sun","Maapallo kiertää Aurinkoa",["go","on"]],["The rocket will fly to the moon","Raketti lentää kuuhun",["flies","at"]],["Have you ever seen a rocket","Oletko koskaan nähnyt rakettia",["saw","has"]]],
+ g:[["The moon is ___ than the Earth.","Kuu on pienempi kuin maapallo.",["smaller","small","smallest"]],["The astronaut ___ in space last year.","Astronautti oli avaruudessa viime vuonna.",["was","is","were"]]]},
+{k:'ammatit6',p:6,n:"Lisää ammatteja",i:'🧑‍🔬',
+ w:[["scientist","tutkija","🧑‍🔬"],["mechanic","asentaja","🧑‍🔧"],["artist","taiteilija","🧑‍🎨"],["hairdresser","kampaaja","💇"],["journalist","toimittaja","🎙️"],["programmer","ohjelmoija","🧑‍💻"]],
+ s:[["What would you like to be when you grow up","Mikä haluaisit olla isona",["will","grew"]],["The mechanic is repairing our car","Asentaja korjaa autoamme",["repair","us"]],["The scientist has made a new discovery","Tutkija on tehnyt uuden löydön",["make","have"]]],
+ g:[["My sister ___ become a programmer.","Siskostani tulee ohjelmoija.",["will","is","does"]],["The artist ___ painted this is famous.","Taiteilija, joka maalasi tämän, on kuuluisa.",["who","which","what"]]]},
+{k:'mennyt3',p:6,n:"Lisää epäsäännöllisiä verbejä",i:'🕰️',
+ w:[["wrote","kirjoitti","✍️"],["took","otti","🤏"],["gave","antoi","🎁"],["thought","ajatteli","💭"],["broke","rikkoi","💔"],["flew","lensi","🦅"]],
+ s:[["My friend gave me a present","Ystäväni antoi minulle lahjan",["give","my"]],["He broke his leg last winter","Hän mursi jalkansa viime talvena",["break","him"]],["I thought it was Saturday","Luulin että on lauantai",["think","were"]]],
+ g:[["She ___ a long letter.","Hän kirjoitti pitkän kirjeen.",["wrote","written","writed"]],["How long ___ it take?","Kauanko se kesti?",["did","does","was"]]]},
+{k:'perfekti',p:6,n:"Oletko koskaan?",i:'❓',
+ w:[["eaten","syönyt","🍽️"],["seen","nähnyt","👀"],["done","tehnyt","✅"],["written","kirjoittanut","✍️"],["lost","hukannut","🔍"],["forgotten","unohtanut","🤷"]],
+ s:[["Have you done your homework","Oletko tehnyt läksysi",["did","has"]],["I have lost my keys","Olen hukannut avaimeni",["lose","has"]],["She has never eaten sushi","Hän ei ole koskaan syönyt sushia",["ate","have"]]],
+ g:[["I have ___ his name.","Olen unohtanut hänen nimensä.",["forgotten","forget","forgetting"]],["We have lived here ___ 2020.","Olemme asuneet täällä vuodesta 2020.",["since","for","at"]]]}
+];
+
+// Luokat: d = vaikeus 1–5
+const C=[{p:0,d:1,i:'🌱',n:'Alku',t:'Ei tarvitse osata vielä mitään'},{p:3,d:2,i:'🌿',n:'3. luokka',t:'Tuttuja sanoja ja lyhyitä lauseita'},
+ {p:4,d:3,i:'🌳',n:'4. luokka',t:'Kellonajat, kuukaudet ja kirjoittamista'},{p:5,d:4,i:'🏔️',n:'5. luokka',t:'Pidempiä lauseita ja mennyt aika'},{p:6,d:5,i:'🚀',n:'6. luokka',t:'Kokonaisten lauseiden kirjoittamista'}];
+const LN=[['🐾','Sanat 1'],['🐾','Sanat 2'],['💬','Lauseet'],['🎒','Kertaus']],GOAL=30,KEY='siili-v1';
+let S={stars:{},streak:0,day:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+// Ensimmäisen version tähdet muutetaan pisteiksi
+if(!S.done){S.done={};S.xp=Object.values(S.stars).reduce((a,b)=>a+b,0)*10}
+S.xp=S.xp||0;S.hard=S.hard||{};S.xpDay=S.xpDay||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById('app');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function el(tag,html,cls,fn){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
+const bar=(v,m,l)=>`<div class="bar" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${m?100*v/m:0}%"></i></div>`;
+const day=d=>d.toLocaleDateString('sv');
+const yesterday=()=>{const y=new Date();y.setDate(y.getDate()-1);return day(y)};
+const norm=t=>t.toLowerCase().replace(/[’'`´]/g,'').replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+let L=null;
+
+// ---- Eteneminen
+const cls=p=>C.find(c=>c.p===p),units=p=>U.filter(u=>u.p===p),unit=k=>U.find(u=>u.k===k);
+const id=(u,l)=>u.k+'-'+l;
+const cnt=u=>LN.filter((_,l)=>S.done[id(u,l)]).length,full=u=>cnt(u)===4;
+const isOpen=u=>{const a=units(u.p),i=a.indexOf(u);return i===0||full(a[i-1])||cnt(u)>0};
+const sum=a=>a.reduce((n,u)=>n+cnt(u),0);
+const pct=(a,b)=>!b||!a?0:Math.max(1,Math.floor(100*a/b));
+const classPct=p=>pct(sum(units(p)),units(p).length*4);
+// Ohitettuja luokkia ei lasketa mukaan kokonaisuuteen, mutta niissä tehdyt oppitunnit lasketaan
+function total(){const d=sum(U),t=U.filter(u=>u.p>=S.from).length*4+sum(U.filter(u=>u.p<S.from));return [d,t]}
+function advance(){
+ const later=[S.c,...C.map(c=>c.p).filter(p=>p>S.c),...C.map(c=>c.p).filter(p=>p>=S.from&&p<S.c)];
+ for(const p of later){const u=units(p).find(u=>!full(u));if(u){S.c=p;S.u=u.k;save();return}}
+}
+function begin(p){S.from=p;S.c=p;const u=units(p).find(u=>!full(u))||units(p)[0];S.u=u.k;save();home()}
+const paint=()=>{L=null;app.innerHTML='';window.scrollTo(0,0)};
+
+// ---- Näkymät
+function welcome(){
+ paint();
+ app.append(el('span','🦔','big'),el('h1','Mistä aloitetaan?'),el('p',Object.keys(S.done).length?'Pisteet ja tehdyt oppitunnit ovat tallessa.':'Valitse luokka tai tee pieni testi.'));
+ app.append(el('button','🎯 En tiedä, testaa taitoni','go',levelTest));
+ const l=el('div','','list');l.style.marginTop='16px';
+ for(const c of C)l.append(el('button',`${c.i} ${c.n}<br><small>${c.t}</small>`,'',()=>begin(c.p)));
+ app.append(l,el('p','<small>Luokkaa voi vaihtaa myöhemmin milloin vain.</small>'));
+}
+function home(){
+ paint();
+ const now=day(new Date()),streak=(S.day===now||S.day===yesterday())?S.streak:0,today=S.xpDay.d===now?S.xpDay.n:0;
+ const u=unit(S.u),c=cls(u.p),us=units(u.p),[a,b]=total();
+ app.innerHTML=`<h1>🦔 Siilin sanaseikkailu</h1><div class="top"><span>🔥 Putki ${streak}</span><span>🌰 ${S.xp}</span><span>🎯 ${Math.min(today,GOAL)}/${GOAL}${today>=GOAL?' ✅':''}</span></div>
+ <div class="card"><div class="row"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}
+ <div class="row"><span>${c.i} ${c.n}</span><span>${classPct(u.p)} %</span></div>${bar(sum(us),us.length*4,c.n)}</div>`;
+ const box=el('div',`<small>Aihe ${us.indexOf(u)+1}/${us.length}</small><br><span class="big">${u.i}</span><b style="font-size:22px">${u.n}</b>`,'card'),st=el('div','','steps');
+ let cur=-1;
+ LN.forEach(([ic,nm],l)=>{
+  const n=S.done[id(u,l)]||0,ok=!l||S.done[id(u,l-1)]||n;if(ok&&!n&&cur<0)cur=l;
+  const d=el('div',''),x=el('button',ok?ic:'🔒','node'+(n?' done':l===cur?' now':''),()=>start(u.k,l));
+  x.disabled=!ok;x.setAttribute('aria-label',nm+(ok?'':', lukittu'));d.append(x,el('div',`${nm}<br>${'⭐'.repeat(n)||'&nbsp;'}`));st.append(d);
+ });
+ box.append(st);app.append(box);
+ if(cur>=0){
+  app.append(el('button',`Jatka: ${LN[cur][1]} ➜`,'go',()=>start(u.k,cur)));
+  app.append(el('button','⏭️ Osaan jo tämän, ohita testillä','wide',()=>unitTest(u.k)));
+ }else if(U.some(v=>v.p>=S.from&&!full(v)))app.append(el('button','Seuraava aihe ➜','go',()=>{advance();home()}));
+ else app.append(el('p','<b>🏆 Koko polku on valmis!</b>'));
+ const hard=Object.keys(S.hard).length;
+ if(hard)app.append(el('button',`🔁 Vaikeat sanat (${hard})`,'wide',practice));
+ app.append(el('button','🗺️ Vaihda luokkaa tai aihetta','wide',map));instBtn();
+}
+function map(){
+ paint();
+ app.append(el('button','⬅ Takaisin','',home),el('h1','Luokat'));
+ const l=el('div','','list');
+ for(const c of C){
+  const n=classPct(c.p),skip=c.p<S.from&&n<100;
+  l.append(el('button',`<span class="row"><span>${c.i} ${c.n}${c.p===S.c?' 🦔':''}</span><span>${skip?'⏭️ ohitettu':n+' %'}</span></span>${bar(sum(units(c.p)),units(c.p).length*4,c.n)}<small>${c.t}</small>`,c.p===S.c?'sel':'',()=>classView(c.p)));
+ }
+ app.append(l,el('button','🎯 Tee tasotesti','wide',levelTest));
+}
+function classView(p){
+ paint();const c=cls(p);
+ app.append(el('button','⬅ Takaisin','',map),el('h1',`${c.i} ${c.n}`));
+ if(p!==S.c)app.append(el('button',p>S.c?'⏭️ Hyppää tähän luokkaan':'Siirry tähän luokkaan','go',()=>begin(p)));
+ const l=el('div','','list');l.style.marginTop='14px';
+ for(const u of units(p)){
+  const ok=isOpen(u),b=el('button',`<span class="row"><span>${u.i} ${u.n}</span><span>${full(u)?'✅':ok?cnt(u)+'/4':'🔒'}</span></span>`,full(u)?'done':'',()=>{S.c=p;S.u=u.k;save();home()});
+  b.disabled=!ok;l.append(b);
+ }
+ app.append(l);
+}
+
+// ---- Oppituntien kokoaminen
+const Q=(type,x,o)=>({type,x,...o});
+function start(k,l){
+ const u=unit(k),d=cls(u.p).d,w=u.w,s=mix(u.s),m=mix(w),g=mix(u.g);let q;
+ if(l<2){
+  const [a,b,c]=l?w.slice(3):w,know=l?w:w.slice(0,3),abc=[a,b,c],n=l?4:3,f=d>1;
+  if(d<3)q=[Q('teach',a),Q('teach',b),Q('pic',a,{n:2,pool:[a,b],f}),Q('pic',b,{n:2,pool:[a,b],f}),Q('teach',c),Q('pic',c,{n:3,pool:know,f})];
+  else q=abc.map(x=>Q('teach',x));
+  q.push(...mix(abc).slice(0,d<4?3:2).map(x=>Q('listen',x,{n,pool:know})),{type:'pairs',ws:know,n:l?(d<2?4:6):3});
+  if(d>1&&d<4)q.push(Q('word',a,{n,pool:know}),Q('word',c,{n,pool:know}));
+  if(d===3)q.push(Q('type',b));
+  if(d>3)q.push(...mix(abc).map(x=>Q('type',x)),Q('dict',c));
+ }else if(l===2){
+  q=[{type:'pairs',n:d<2?4:6},Q('word',m[0]),Q('build',s[0]),...g.slice(0,1).map(x=>Q('gap',x)),Q(d>3?'hear':'build',s[1]),Q(d>2?'hear':'build',s[2]),...g.slice(1).map(x=>Q('gap',x))];
+  if(d<3)q.push(Q('word',m[1]));
+  if(d>4)q.push(Q('dict',s[0]));
+ }else{
+  q=[Q('listen',m[0]),Q('word',m[1]),Q('build',s[0]),Q('listen',m[2]),...g.slice(0,1).map(x=>Q('gap',x)),Q('word',m[3]),Q(d<2?'build':'hear',s[1])];
+  if(d>1)q.push(Q('type',m[4]));
+  if(d>2)q.push(Q('dict',m[5]),Q('type',m[0]));
+  if(d>3)q.push(Q('gap',g[1]),Q('type',m[2]));
+  if(d>4)q.push(Q('dict',s[2]));
+  q.push({type:'pairs',n:6});
+ }
+ L={v:4,k,l,ws:w,q,i:0,miss:0};show();
+}
+function practice(){
+ const all=U.flatMap(u=>u.w.map(x=>({x,pool:u.w}))),h=mix(all.filter(o=>S.hard[o.x[0]])).slice(0,6);
+ if(!h.length){S.hard={};save();return home()}
+ L={v:4,prac:true,ws:h[0].pool,q:[...h.map(o=>({type:'teach',...o})),...mix(h).map(o=>({type:'listen',...o})),...mix(h).map(o=>({type:'word',...o}))],i:0,miss:0};show();
+}
+// Testeissä ensimmäinen vastaus ratkaisee
+function unitTest(k){
+ const u=unit(k),m=mix(u.w);
+ L={v:4,test:'unit',k,ws:u.w,good:0,i:0,miss:0,q:[...m.slice(0,4).map(x=>Q('word',x)),...m.slice(4).map(x=>Q('listen',x)),...(u.g.length?u.g.map(x=>Q('gap',x)):m.slice(0,2).map(x=>Q('listen',x)))]};show();
+}
+function levelQ(ci){
+ const us=mix(units(C[ci].p)).slice(0,3);
+ return us.map((u,i)=>i===2&&u.g.length?Q('gap',mix(u.g)[0]):Q('word',mix(u.w)[0],{pool:u.w}));
+}
+function levelTest(){L={v:4,test:'level',ci:0,ws:[],good:0,i:0,miss:0,q:levelQ(0)};show()}
+
+// ---- Tehtävät
+function show(){
+ if(L.i>=L.q.length)return L.test?endTest():end();
+ const q=L.q[L.i],x=q.x,lev=L.test==='level';
+ app.innerHTML='';window.scrollTo(0,0);
+ const head=el('div','','row');head.style.alignItems='center';
+ const pr=el('div',lev?bar(L.ci*3+L.i,12,'Testi'):bar(L.i,L.q.length,'Oppitunti'));pr.style.flex='1';
+ head.append(el('button','✖','',()=>S.from===undefined?welcome():home()),pr);head.firstChild.setAttribute('aria-label','Lopeta');
+ app.append(head);
+ const fb=el('p','&nbsp;');fb.setAttribute('aria-live','polite');
+ const next=el('button','Jatka ➜','go',()=>{L.i++;show()});next.hidden=true;
+ let failed=false,tries=0;
+ const isWord=x&&!Array.isArray(x[2]);
+ const wrong=tip=>{
+  tries++;fb.textContent=tip||'Melkein! Kokeile uudestaan 🦔';
+  if(!failed){failed=true;L.miss++;if(isWord&&['pic','listen','word','type','dict'].includes(q.type)){S.hard[x[0]]=1;save()}
+   if(!q.again&&q.type!=='pairs')L.q.push({...q,again:true})}
+ };
+ const right=()=>{
+  if(L.prac&&!failed&&!q.again&&q.type==='word'){delete S.hard[x[0]];save()}
+  fb.textContent=['Hienoa! 🎉','Loistavaa! 🌟','Juuri noin! 👏'][Math.random()*3|0];next.hidden=false;
+ };
+ const h=s=>app.append(el('h2',s)),speaker=t=>app.append(el('button','🔊 Kuuntele','',()=>say(t)));
+ // Valintanapit: opts = [teksti, onko oikein]
+ const choices=(opts,css,sayIt)=>{
+  const g=el('div','',css);g.style.marginTop='14px';
+  if(L.test)opts=[...opts,['🤷 En tiedä',false]];
+  for(const [html,good] of opts){
+   const b=el('button',html,'',()=>{
+    if(!next.hidden)return;
+    if(L.test){
+     if(good){b.className='ok';L.good++;fb.textContent='Oikein! 🎉'}
+     else{b.className='bad';L.miss++;fb.textContent='Ei se mitään, jatketaan!';[...g.children][opts.findIndex(o=>o[1])].className='ok'}
+     say(sayIt);next.hidden=false;
+    }else if(good){b.className='ok';say(sayIt);right()}
+    else{b.className='bad';b.disabled=true;wrong()}
+   });
+   if(good)b.dataset.good=1;g.append(b);
+  }
+  app.append(g);
+ };
+ const some=()=>mix([x,...mix((q.pool||L.ws).filter(a=>a[0]!==x[0])).slice(0,(q.n||4)-1)]);
+ if(q.type==='teach'){
+  h('Uusi sana!');app.append(el('span',x[2],'big'),el('h1',`<span lang="en">${x[0]}</span>`),el('p',x[1]));speaker(x[0]);
+  fb.textContent='Kuuntele ja sano ääneen!';next.hidden=false;say(x[0]);
+ }
+ if(q.type==='pic'){
+  h(`Mikä kuva on <b lang="en">${x[0]}</b>?`);speaker(x[0]);say(x[0]);
+  choices(some().map(o=>[q.f?`<span class="big">${o[2]}</span>${o[1]}`:`<span class="big" role="img" aria-label="${o[1]}">${o[2]}</span>`,o===x||o[0]===x[0]]),'grid',x[0]);
+ }
+ if(q.type==='listen'){h('Kuuntele ja valitse');speaker(x[0]);say(x[0]);choices(some().map(o=>[`<span class="big">${o[2]}</span>${o[1]}`,o[0]===x[0]]),'grid',x[0])}
+ if(q.type==='word'){h(`Mikä on englanniksi <b>${x[1]}</b>?`);app.append(el('span',x[2],'big'));choices(some().map(o=>[o[0],o[0]===x[0]]),'grid',x[0])}
+ if(q.type==='gap'){
+  h('Mikä sana puuttuu?');app.append(el('p',`<b lang="en" style="font-size:24px">${x[0]}</b><br>${x[1]}`));
+  choices(mix(x[2].map((o,i)=>[o,!i])),x[2].length>2&&!L.test?'lv':'grid',x[0].replace('___',x[2][0]));
+ }
+ if(q.type==='type'||q.type==='dict'){
+  if(q.type==='type'){h(`Kirjoita englanniksi: <b>${x[1]}</b>`);app.append(el('span',x[2],'big'))}
+  else{h(isWord?'Kuuntele ja kirjoita sana':'Kuuntele ja kirjoita lause');speaker(x[0]);if(!isWord)app.append(el('p',x[1]));say(x[0])}
+  const f=el('form',''),inp=el('input','');
+  Object.assign(inp,{id:'vastaus',type:'text',autocomplete:'off',spellcheck:false,lang:'en'});
+  inp.setAttribute('autocapitalize','none');inp.setAttribute('autocorrect','off');inp.setAttribute('aria-label','Vastaus englanniksi');
+  const check=el('button','Tarkista','go');f.append(inp,check);
+  const hint=n=>isWord?x[0].slice(0,n)+' _'.repeat(Math.max(0,x[0].length-n)):x[0].split(' ').slice(0,n*2).join(' ')+' …';
+  f.onsubmit=e=>{e.preventDefault();if(!next.hidden)return;const v=norm(inp.value);if(!v)return;
+   if(v===norm(x[0])){inp.className='ok';inp.readOnly=true;check.hidden=true;say(x[0]);right()}
+   else{const n=tries+1;wrong(n>=4?`Oikea vastaus on: ${x[0]}. Kirjoita se vielä!`:`Melkein! Vihje: ${hint(n)}`)}};
+  app.append(f);
+ }
+ if(q.type==='pairs'){
+  h('Yhdistä parit');const N=q.n,set=mix(q.ws||L.ws).slice(0,N),g=el('div','','grid'),left=mix(set),rg=mix(set);let sel=null,done=0;
+  for(let i=0;i<N;i++)for(const [o,en] of [[left[i],false],[rg[i],true]]){
+   const b=el('button',en?o[0]:o[2]+' '+o[1],'',()=>{
+    if(en)say(o[0]);
+    if(!sel||sel.en===en){if(sel)sel.b.className='';sel={o,en,b};b.className='sel';return}
+    if(sel.o===o){for(const e of [b,sel.b]){e.className='ok';e.disabled=true}sel=null;if(++done===N)right()}
+    else{sel.b.className='';sel=null;wrong()}
+   });
+   g.append(b);
+  }
+  app.append(g);
+ }
+ if(q.type==='build'||q.type==='hear'){
+  if(q.type==='build')h(`Sano englanniksi:<br>“${x[1]}”`);else{h('Kuuntele ja kokoa lause');speaker(x[0]);say(x[0])}
+  const out=el('div','','words line'),bank=el('div','','words'),target=x[0].split(' ');
+  const extra=x[2]||mix(['is','you','a','my','the','red','like'].filter(w=>!target.includes(w))).slice(0,2);
+  const check=el('button','Tarkista','go',()=>{
+   const got=[...out.children].map(b=>b.textContent).join(' ');if(!got)return;
+   if(got===x[0]){check.hidden=true;[...out.children].forEach(b=>{b.className='ok';b.disabled=true});[...bank.children].forEach(b=>b.disabled=true);say(x[0]);right()}
+   else wrong(tries>=2?`Oikea vastaus: ${x[0]}. Kokoa se vielä!`:'');
+  });
+  for(const w of mix([...target,...extra])){const b=el('button',w,'',()=>{(b.parentNode===bank?out:bank).append(b);if(q.type==='build')say(w)});bank.append(b)}
+  app.append(out,bank,check);
+ }
+ app.append(fb,next);
+}
+
+// ---- Lopetukset
+function reward(xp){
+ const today=day(new Date());S.xp+=xp;S.xpDay={d:today,n:(S.xpDay.d===today?S.xpDay.n:0)+xp};
+ if(S.day!==today){S.streak=S.day===yesterday()?S.streak+1:1;S.day=today}
+}
+function finished(u,was){
+ if(was||!full(u))return '';
+ return units(u.p).every(full)?`<p><b>🏆 ${cls(u.p).n} on valmis!</b></p>`:`<p><b>Aihe ${u.n} on valmis!</b></p>`;
+}
+function end(){
+ const stars=L.miss===0?3:L.miss<=2?2:1,xp=10+(L.miss===0?5:0);let msg='';
+ if(!L.prac){const u=unit(L.k),was=full(u),i=id(u,L.l);S.done[i]=Math.max(stars,S.done[i]||0);msg=finished(u,was);if(msg)advance()}
+ reward(xp);save();const [a,b]=total();
+ paint();
+ app.innerHTML=`<span class="big">🦔🎉</span><h1>Hyvä!</h1><p class="big">${'⭐'.repeat(stars)}</p><p>+${xp} 🌰 &nbsp; 🔥 Putki ${S.streak}</p>${msg}${S.xpDay.n>=GOAL&&S.xpDay.n-xp<GOAL?'<p><b>Päivän tavoite täynnä! 🎯</b></p>':''}
+ <div class="card"><div class="row"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}</div>`;
+ app.append(el('button','Jatka ➜','go',home));
+}
+function endTest(){
+ if(L.test==='level'){
+  if(L.good>=2&&L.ci<3){L.ci++;L.good=0;L.i=0;L.q=levelQ(L.ci);return show()}
+  const c=C[L.good>=2?4:L.ci];paint();
+  app.append(el('span','🦔🎯','big'),el('h1',`Sinulle sopii: ${c.i} ${c.n}`),el('p',c.t),el('button','Aloita tästä ➜','go',()=>begin(c.p)),el('button','Valitse itse','wide',welcome));return;
+ }
+ const u=unit(L.k),ok=L.miss<=1;let msg='';
+ if(ok){LN.forEach((_,l)=>{S.done[id(u,l)]=S.done[id(u,l)]||1});msg=finished(u,false);reward(10);advance();save()}
+ const res=`${L.good}/${L.q.length} oikein`;paint();
+ app.innerHTML=ok?`<span class="big">🦔⏭️</span><h1>Osasit jo!</h1><p>${res}, +10 🌰</p>${msg}`:`<span class="big">🦔💪</span><h1>Harjoitellaan vielä</h1><p>${res}. Aiheen voi ohittaa, kun virheitä on enintään yksi.</p>`;
+ app.append(el('button','Jatka ➜','go',home));
+}
+// Asennus puhelimeen
+let inst=null;
+const instBtn=()=>{if(inst&&!L&&!document.getElementById('asenna')){const b=el('button','📲 Asenna sovellus','wide',()=>{const p=inst;inst=null;b.remove();p.prompt()});b.id='asenna';app.append(b)}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;instBtn()});
+addEventListener('appinstalled',()=>{inst=null;document.getElementById('asenna')?.remove()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+const boot=d=>{if(d&&d.L&&d.L.v===4){L=d.L;show()}else if(S.from===undefined||!unit(S.u))welcome();else home()};
+window.claude?.hot?.snapshot(()=>({L}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script></body></html>
