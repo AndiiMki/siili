@@ -46,6 +46,11 @@ small{font:400 15px/1.35 system-ui,sans-serif;color:var(--mut)}
 .says.other{flex-direction:row-reverse}.face{flex:none;width:52px;font-size:42px;line-height:1;text-align:center;padding-top:6px}
 .tools{display:flex;gap:8px;margin-top:6px}.tools button{min-height:44px;font-size:16px;padding:6px 12px}
 .quiz{border:3px solid var(--now);border-radius:18px;padding:12px;margin-bottom:12px;background:var(--card)}
+/* Varmuuskopio */
+.guide{list-style:none;counter-reset:g;margin:16px 0;padding:0;display:grid;gap:12px;text-align:left;font-size:18px}
+.guide li{counter-increment:g;display:flex;gap:12px;align-items:flex-start}.guide li::before{content:counter(g);flex:none;width:38px;height:38px;border-radius:50%;background:var(--now);color:var(--fg);font:700 21px/38px "Baloo 2",system-ui,sans-serif;text-align:center}
+.guide span{padding-top:5px}.sum{text-align:left;margin:6px 0;padding-left:24px}.note{border-color:var(--now);border-width:3px}
+details{margin-top:22px;text-align:left}summary{cursor:pointer;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 /* Kielioppi */
 .rule{text-align:left;font-size:18px}.eg{display:grid;gap:8px}.eg button{text-align:left;font:400 18px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center}.eg b{color:var(--go)}
 @media(prefers-color-scheme:dark){.eg b{color:#7fdcb0}}
@@ -986,6 +991,96 @@ function gramAll(){
  }
 }
 
+
+// ---- Varmuuskopio: koko edistyminen yhtenä koodina, joka alkaa SIILI. Toimii ilman palvelinta.
+const VERSION='26.12.2026 klo 14.22';
+const b64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+async function pack(o){
+ const raw=new TextEncoder().encode(JSON.stringify(o));
+ try{return 'SIILI2.'+b64(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()))+'.'}catch(e){return 'SIILI1.'+b64(raw)+'.'}
+}
+async function unpack(t){
+ const m=t.replace(/[\s>]+/g,'').match(/SIILI([12])\.([A-Za-z0-9+/]+=*)/);if(!m||m[2].length>9e5)throw 0;
+ let a=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));
+ if(m[1]==='2')a=new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+ return tidy(JSON.parse(new TextDecoder().decode(a)));
+}
+// Palautettavasta tiedosta otetaan vain se, minkä peli tuntee
+function tidy(o){
+ if(!o||typeof o!=='object'||!o.done||typeof o.done!=='object')throw 0;
+ const n=fresh(),int=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):a,obj=v=>v&&typeof v==='object'?v:{},arr=v=>Array.isArray(v)?v:[],isP=p=>C.some(c=>c.p===p),date=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+ for(const u of U)LN.forEach((_,l)=>{const k=id(u,l);if(o.done[k])n.done[k]=int(o.done[k],1,3)});
+ for(const c of C)for(const g of GR[c.p]){const k=ek(g);if(obj(o.exam)[k])n.exam[k]=int(o.exam[k],1,100);if(obj(o.story)[g[0].k])n.story[g[0].k]=1}
+ for(const x of GRAM)if(obj(o.gr)[x.k])n.gr[x.k]=int(o.gr[x.k],1,3);
+ n.xp=int(o.xp,0,1e6);n.spent=int(o.spent,0,n.xp);
+ n.own=ALL.map(i=>i.k).filter(k=>arr(o.own).includes(k));for(const k of n.own){const i=item(k);if(obj(o.wear)[i.slot]===k)n.wear[i.slot]=k}
+ n.lists=arr(o.lists).map((l,i)=>{l=obj(l);
+  const w=arr(l.w).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string').map(x=>[clean(x[0],' and '),clean(x[1],' ja ')]).filter(x=>x[0]&&x[1]).slice(0,100),k=Math.ceil(w.length/5);
+  return {id:/^[a-z0-9]{1,20}$/i.test(l.id)?l.id:'l'+i,n:clean(String(l.n||''),' ja ')||'Lista '+(i+1),from:isP(l.from)?l.from:0,key:!!l.key,w,done:arr(l.done).filter(d=>Number.isInteger(d)&&d>=0&&d<k),ex:int(l.ex,0,100),paid:arr(l.paid).filter(d=>d==='koe'||Number.isInteger(d))}}).filter(l=>l.w.length>2);
+ const words=new Set([...U.flatMap(u=>u.w.map(x=>x[0])),...n.lists.flatMap(l=>l.w.map(x=>x[0]))]);
+ for(const w of words){const m=Object.prototype.hasOwnProperty.call(obj(o.mem),w)&&o.mem[w];if(m&&date(m.d))n.mem[w]={b:int(m.b,0,3),d:m.d}}
+ if(isP(o.from)){n.from=o.from;n.c=isP(o.c)?o.c:o.from;n.u=unit(o.u)?o.u:(aim(n.c)||units(n.c)[0]).k}
+ return n;
+}
+const sumUp=s=>{const d=Object.keys(s.done).length,e=Object.keys(s.exam).length,l=(s.lists||[]).length;return `<ul class="sum"><li>${d===1?'1 oppitunti':d+' oppituntia'}</li><li>${e===1?'1 koe':e+' koetta'}</li><li>${pts(s.xp-s.spent)}</li><li>${(s.own||[]).length===1?'1 siilin tavara':(s.own||[]).length+' siilin tavaraa'}</li><li>${l===1?'1 oma sanalista':l+' omaa sanalistaa'}</li></ul>`};
+const fiDate=d=>d.split('-').reverse().map(Number).join('.');
+const hasAny=()=>!!(Object.keys(S.done).length||S.lists.length||S.xp);
+// Muistutus aikuiselle: ensimmäisen kerran kymmenen oppitunnin jälkeen, sitten kuukauden välein, jos on pelattu
+const backupDue=()=>{
+ if(!S.bk)return Object.keys(S.done).length>=10?'Varmuuskopiota ei ole vielä tehty':'';
+ const n=Math.floor((new Date(day(new Date()))-new Date(S.bk))/864e5);return n>=30&&S.xpDay.d>S.bk?`Edellinen on tehty ${fiDate(S.bk)}`:'';
+};
+function backupLink(){const t=started()?backupDue():'';return t?el('button',`Aikuiselle: tee varmuuskopio<br><small>${t}</small>`,'wide note',backup):el('button','Varmuuskopio','plain',backup)}
+const guide=a=>el('ol',a.map(t=>`<li><span>${t}</span></li>`).join(''),'guide');
+function backup(){
+ paint();app.append(back('Etusivu',front),el('h1','Varmuuskopio'));
+ app.append(el('p','Lapsen edistyminen on vain tässä puhelimessa. Kun teet varmuuskopion, saat kaiken takaisin, vaikka puhelin katoaisi, hajoaisi tai vaihtuisi uuteen.','rule'));
+ if(hasAny())app.append(el('p',S.bk?`Viimeksi tehty <b>${fiDate(S.bk)}</b>`:'<b>Varmuuskopiota ei ole vielä tehty.</b>'),el('button','Tee varmuuskopio<br><small>Kestää noin minuutin</small>','go',backupMake),el('button','Palauta edistyminen<br><small>Kun peli on uudessa puhelimessa</small>','wide',backupRestore));
+ else app.append(el('button','Palauta edistyminen<br><small>Kun sinulla on jo varmuuskopio</small>','go',backupRestore),el('p','<small>Varmuuskopion voi tehdä, kun peliä on pelattu.</small>'));
+ app.append(el('p',`<small>Pelin versio ${VERSION}</small>`));
+}
+async function backupMake(){
+ paint();const h=el('h1','Tee varmuuskopio');app.append(back('Takaisin',backup),h);
+ const code=await pack({...S,draft:undefined});if(!h.isConnected)return;
+ const link=window.claude||!location.protocol.startsWith('http')?'':`\nPeli: ${location.origin+location.pathname}`;
+ const msg=`Siilin sanaseikkailun varmuuskopio ${fiDate(day(new Date()))}. ÄLÄ POISTA TÄTÄ VIESTIÄ.\nPalautus: kopioi koko viesti ja avaa pelistä Varmuuskopio ja Palauta edistyminen.${link}\n\n${code}`;
+ const share=!window.claude&&!!navigator.share;
+ const ask=()=>{
+  paint();app.append(back('Takaisin',backup),el('h1','Näkyykö viesti lähetettynä?'),el('p','Avaa WhatsApp tai sähköposti ja katso, että viesti lähti. Sen alussa lukee: <b>Siilin sanaseikkailun varmuuskopio</b>.','rule'));
+  app.append(el('button','Kyllä, viesti näkyy','go',()=>{S.bk=day(new Date());save();paint();app.append(el('div',hogPic()),el('h1','Varmuuskopio on tehty!'),el('p','Älä poista viestiä. Peli muistuttaa seuraavasta kopiosta noin kuukauden päästä.'),el('button','Etusivulle','go',front))}),el('button','Ei näy, yritän uudestaan','wide',backupMake));
+ };
+ const copyWay=(cls)=>{
+  const d=el('div',''),note=el('p','','stat');note.setAttribute('aria-live','polite');
+  d.append(guide(['Paina alta nappia <b>Kopioi varmuuskopio</b>.','Avaa WhatsApp tai sähköposti ja aloita viesti itsellesi.','Paina viestikenttää <b>pitkään</b>, kunnes näkyy sana <b>Liitä</b>. Paina sitä.','Kenttään tulee pitkä rivi kirjaimia. Se kuuluu asiaan. Paina <b>Lähetä</b>.','Palaa peliin ja paina <b>Viesti on lähetetty</b>.']));
+  const sent=el('button','Viesti on lähetetty','wide',ask);sent.hidden=true;
+  d.append(el('button','Kopioi varmuuskopio',cls,()=>{const bad=()=>{note.textContent='Kopiointi ei onnistunut. Yritä uudestaan.'};try{navigator.clipboard.writeText(msg).then(()=>{note.textContent='Kopioitu! Avaa nyt WhatsApp tai sähköposti.';sent.hidden=false},bad)}catch(e){bad()}}),note,sent);return d;
+ };
+ if(share){
+  const note=el('p','','stat');note.setAttribute('aria-live','polite');
+  app.append(guide(['Paina alta vihreää nappia <b>Lähetä varmuuskopio</b>.','Puhelin kysyy, millä lähetetään. Valitse <b>WhatsApp</b> tai <b>sähköposti</b> (Gmail).','Valitse vastaanottajaksi <b>oma nimesi</b> tai läheinen, johon luotat.','Viestissä on pitkä rivi kirjaimia. Se kuuluu asiaan, älä muuta sitä. Paina <b>Lähetä</b>.','Palaa peliin.']));
+  app.append(el('button','Lähetä varmuuskopio','go',()=>navigator.share({text:msg}).then(ask,e=>{if(e&&e.name!=='AbortError')note.textContent='Lähetys ei onnistunut. Kokeile alempaa toista tapaa.'})),note);
+  const more=el('details','<summary>Eikö onnistunut? Kokeile toista tapaa</summary>');more.append(copyWay('wide'));app.append(more);
+ }else app.append(copyWay('go'));
+}
+function backupRestore(){
+ paint();app.append(back('Takaisin',backup),el('h1','Palauta edistyminen'));
+ app.append(guide(['Avaa WhatsApp tai sähköposti. Etsi viesti, jonka alussa lukee <b>Siilin sanaseikkailun varmuuskopio</b>.','Paina viestiä <b>pitkään</b>, kunnes valikko tulee näkyviin.','Paina <b>Kopioi</b>. Sähköpostissa paina ensin <b>Valitse kaikki</b> ja sitten <b>Kopioi</b>.','Palaa tähän peliin. Jos olet etusivulla, paina <b>Varmuuskopio</b> ja <b>Palauta edistyminen</b>.','Paina alta vihreää nappia <b>Liitä varmuuskopio</b>. Jos puhelin kysyy lupaa, paina <b>Salli</b>.']));
+ const t=Object.assign(el('textarea',''),{id:'kopio-koodi',rows:3,placeholder:'Viesti tulee tähän',spellcheck:false}),out=el('div',''),box=el('div','','edit');out.setAttribute('aria-live','polite');t.setAttribute('aria-label','Varmuuskopioviesti');
+ const check=async()=>{
+  out.innerHTML='';if(!t.value.trim())return;let n;
+  try{n=await unpack(t.value)}catch(e){out.append(el('p','<b>Tämä ei ole kokonainen varmuuskopio.</b> Palaa viestiin ja kopioi se kokonaan, alusta loppuun.'));return}
+  out.innerHTML='';out.append(el('h3','Varmuuskopio löytyi! Siinä on:'),el('div',sumUp(n)));
+  if(hasAny())out.append(el('h3','Se korvaa tämän puhelimen edistymisen:'),el('div',sumUp(S)));
+  out.append(el('button',hasAny()?'Korvaa ja palauta':'Palauta edistyminen','go',()=>{n.bk=day(new Date());S=n;regOwn();save();paint();app.append(el('div',hogPic()),el('h1','Edistyminen on palautettu!'),el('p','Voit jatkaa pelaamista siitä, mihin jäätiin.'),el('button','Etusivulle','go',front))}));
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ const help=()=>{out.innerHTML='';out.append(el('p','Paina yllä olevaa kenttää <b>pitkään</b>, kunnes näkyy sana <b>Liitä</b>. Paina sitä.'));t.value='';t.focus()};
+ if(!window.claude&&navigator.clipboard&&navigator.clipboard.readText)app.append(el('button','Liitä varmuuskopio','go',()=>{try{navigator.clipboard.readText().then(x=>{if(x&&x.trim()){t.value=x;check()}else help()},help)}catch(e){help()}}));
+ t.oninput=check;box.append(el('label','<b>Tai liitä viesti tähän itse:</b>'),t,out);box.firstChild.htmlFor=t.id;box.style.marginTop='26px';app.append(box);
+ const more=el('details','<summary>Minulla on varmuuskopio tiedostona</summary>'),f=Object.assign(el('input',''),{id:'kopio-tiedosto',type:'file',accept:'.txt,text/plain'});
+ f.setAttribute('aria-label','Varmuuskopiotiedosto');f.onchange=async()=>{const x=f.files[0];if(x&&x.size<1e6){t.value=await x.text();check()}};more.append(el('p','Valitse tiedosto <b>siili-varmuuskopio.txt</b>.'),f);app.append(more);
+}
+
 // ---- Näkymät
 function front(){
  paint();app.innerHTML=scene();
@@ -999,6 +1094,7 @@ function front(){
   app.append(el('button','Aloita alusta<br><small>Ensimmäiset englannin sanat</small>','go',()=>begin(0)));
   app.append(el('button','Valitse taso<br><small>Jos osaat jo englantia</small>','wide',levels));
  }
+ app.append(backupLink());
  if(typeof instBtn==='function')instBtn();
 }
 function askReset(){
