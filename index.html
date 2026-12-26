@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Siilin sanaseikkailu</title>
-<meta name="claude:search" content="Lasten englannin kielisovellus, jonka käyttöliittymä on suomeksi. Metsäisellä etusivulla jatketaan peliä, aloitetaan alusta tai valitaan taso. Pelaaja etenee siilin kanssa kaksi aihetta kerrallaan, ja kokeen läpäisy avaa seuraavat aiheet. Sanoja, kuuntelua, tarinoita ja kirjoittamista 3.–6. luokan aiheista, ja pisteillä siilille ostetaan vaatteita englanniksi.">
+<meta name="claude:search" content="Lasten englannin kielisovellus, jonka käyttöliittymä on suomeksi. Metsäisellä etusivulla jatketaan peliä, aloitetaan alusta tai valitaan taso. Pelaaja etenee siilin kanssa kaksi aihetta kerrallaan, ja kokeen läpäisy avaa seuraavat aiheet. Sanoja, kuuntelua, tarinoita, kielioppia ja kirjoittamista 3.–6. luokan aiheista, ja pisteillä siilille ostetaan vaatteita englanniksi. Peliin voi lisätä myös omia sanalistoja.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,6 +13,7 @@
 --sky1:light-dark(#8fd3e6,#0b1a33);--sky2:light-dark(#e2f5ee,#28506b);--sun:light-dark(#ffd75a,#f3efd2);--h1:light-dark(#a9d8b8,#1d4a4a);--h2:light-dark(#6dba8a,#17403a);--h3:light-dark(#3c9466,#12352c);--tr:light-dark(#2a7a54,#0f2d25);--path:light-dark(#f3dfae,#5a5a48);--wall:light-dark(#d3e9f0,#263d52);--floor:light-dark(#dba970,#6a4a33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 main{max-width:480px;margin:auto;padding:16px;text-align:center}
 h1,h2,h3,button{font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;line-height:1.15}
@@ -45,6 +46,14 @@ small{font:400 15px/1.35 system-ui,sans-serif;color:var(--mut)}
 .says.other{flex-direction:row-reverse}.face{flex:none;width:52px;font-size:42px;line-height:1;text-align:center;padding-top:6px}
 .tools{display:flex;gap:8px;margin-top:6px}.tools button{min-height:44px;font-size:16px;padding:6px 12px}
 .quiz{border:3px solid var(--now);border-radius:18px;padding:12px;margin-bottom:12px;background:var(--card)}
+/* Kielioppi */
+.rule{text-align:left;font-size:18px}.eg{display:grid;gap:8px}.eg button{text-align:left;font:400 18px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center}.eg b{color:var(--go)}
+@media(prefers-color-scheme:dark){.eg b{color:#7fdcb0}}
+/* Omat sanat */
+.edit{display:grid;gap:14px;text-align:left}.edit label{display:block}.edit input,.edit textarea{font-size:18px;text-align:left;margin-top:6px}
+textarea{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);resize:vertical}
+.edit .check{display:flex;gap:12px;align-items:center;min-height:44px}.edit .check input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--go)}
+.edit p{margin:0 0 6px}.edit .wide{margin-top:0;font-size:17px}.go:disabled{opacity:.5;color:#fff}
 /* Polku */
 .trail{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none}
 .stop{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
@@ -318,7 +327,7 @@ const U=[
 const C=[{p:0,d:1,n:'Alku',t:'Ei tarvitse osata vielä mitään'},{p:3,d:2,n:'3. luokka',t:'Tuttuja sanoja ja lyhyitä lauseita'},
  {p:4,d:3,n:'4. luokka',t:'Kellonajat, kuukaudet ja kirjoittamista'},{p:5,d:4,n:'5. luokka',t:'Pidempiä lauseita ja mennyt aika'},{p:6,d:5,n:'6. luokka',t:'Kokonaisten lauseiden kirjoittamista'}];
 const LN=['Sanat 1','Sanat 2','Lauseet','Kertaus'],KEY='siili-v1';
-const fresh=()=>({stars:{},done:{},exam:{},xp:0,xpDay:{},mem:{},own:[],wear:{},spent:0,story:{}});
+const fresh=()=>({stars:{},done:{},exam:{},xp:0,xpDay:{},mem:{},own:[],wear:{},spent:0,story:{},gr:{}});
 let S={stars:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 // Ensimmäisen version tähdet muutetaan pisteiksi
@@ -327,7 +336,7 @@ S.xp=S.xp||0;S.xpDay=S.xpDay||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function say(t,pitch=1){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.8;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}}
+function say(t,pitch=1){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\//g,', '));u.lang="en-GB";u.rate=.8;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}}
 function el(tag,html,cls,fn){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
 const bar=(v,m,l)=>`<div class="bar" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${m?100*v/m:0}%"></i></div>`;
 const day=d=>d.toLocaleDateString('sv');
@@ -379,13 +388,13 @@ ${[-380,-300,-200,-110,4,52,440,500,600,700,790,870].map((x,i)=>spruce(x,280+i%2
 <h1>Siilin<br>sanaseikkailu</h1></div>`;
 
 // ---- Muisti: opitut sanat palaavat 3, 7, 30 ja 90 päivän päästä
-const INT=[3,7,30,90],WORDS={};
+const INT=[3,7,30,90],WORDS=Object.create(null);
 for(const u of U)for(const x of u.w)WORDS[x[0]]={x,pool:u.w};
 const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 const learn=(x,b=0)=>{if(!S.mem[x[0]])S.mem[x[0]]={b,d:inDays(INT[b])}};
 const forget=x=>{if(WORDS[x[0]])S.mem[x[0]]={b:0,d:inDays(1)}};
 const recall=x=>{const m=S.mem[x[0]];if(m){m.b=Math.min(3,m.b+1);m.d=inDays(INT[m.b])}};
-const due=()=>{const t=day(new Date());return Object.keys(S.mem).filter(w=>WORDS[w]&&S.mem[w].d<=t).sort((a,b)=>S.mem[a].d<S.mem[b].d?-1:1)};
+const due=()=>{const t=day(new Date());return Object.keys(S.mem).filter(w=>WORDS[w]&&S.mem[w].d<=t&&!(WORDS[w].from>S.c)).sort((a,b)=>S.mem[a].d<S.mem[b].d?-1:1)};
 if(!S.mem){
  // Ennen kertausta opitut sanat jaetaan kahdelle viikolle, etteivät ne tule kaikki kerralla
  S.mem={};let i=0;for(const u of U)for(const l of [0,1])if(S.done[id(u,l)])for(const x of u.w.slice(l*3,l*3+3))S.mem[x[0]]={b:0,d:inDays(1+i++%14)};
@@ -393,7 +402,7 @@ if(!S.mem){
 }
 const ask=(w,type)=>({type,...WORDS[w],rev:1});
 function review(){
- const d=cls(S.c).d,q=due().slice(0,8).map(w=>{const b=S.mem[w].b;return ask(w,b>1&&d>1?'type':b===1?'listen':'word')});
+ const key=stage(unit(S.u)).key,q=due().slice(0,8).map(w=>{const b=S.mem[w].b;return ask(w,b>1&&key?'type':b===1?'listen':'word')});
  if(!q.length)return home();
  L={v:6,rev:true,ws:[],q,i:0,miss:0,n:q.length};show();
 }
@@ -441,7 +450,7 @@ ${['clock','picture','fireplace','bookshelf','goldfish','lamp','bed','rug','chai
 };
 
 const item=k=>ALL.find(i=>i.k===k),icon=(i,h=64)=>`<svg viewBox="${i.vb}" height="${h}" style="max-width:100%;display:block;margin:0 auto 6px" aria-hidden="true">${i.svg}</svg>`;
-S.own=S.own||[];S.wear=S.wear||{};S.spent=S.spent||0;S.story=S.story||{};
+S.own=S.own||[];S.lists=S.lists||[];S.wear=S.wear||{};S.spent=S.spent||0;S.story=S.story||{};
 const cash=()=>S.xp-S.spent;
 const dressed=(w=S.wear)=>{const f=s=>w[s]?item(w[s]).svg:'';return f('up')+hog+['back','feet','neck','face','head','pal'].map(f).join('')};
 const hogPic=(w=150,wear=S.wear)=>`<svg viewBox="${wear.up?'-30 -36 142 128':wear.pal==='snail'?'-30 8 142 84':'-3 8 105 84'}" width="${wear.up||wear.pal==='snail'?w*1.25:w}" aria-hidden="true" style="display:block;margin:8px auto;max-width:100%">${dressed(wear)}</svg>`;
@@ -465,7 +474,7 @@ function shop(){
   });
   g.append(b);
  }
- app.append(g,el('p','<small>Pisteitä saa uudesta oppitunnista 5–8, kokeesta 10, tarinasta 5 ja kertauksesta 3.</small>'));
+ app.append(g,el('p','<small>Pisteitä saa uudesta oppitunnista 5–8, kokeesta 10, tarinasta ja kieliopista 5 ja kertauksesta 3.</small>'));
 }
 function look(k){
  const i=item(k),lack=i.c-cash();paint();
@@ -475,9 +484,9 @@ function look(k){
  say(i.en);
 }
 function buy(k){
- const i=item(k),d=started()?cls(S.c).d:1,pool=ALL.map(o=>[o.en,o.fi,icon(o)]),x=pool[ALL.indexOf(i)];
+ const i=item(k),st=started()?stage(unit(S.u)):{build:0},pool=ALL.map(o=>[o.en,o.fi,icon(o)]),x=pool[ALL.indexOf(i)];
  const s=[[`Can I have the ${i.en} please`,`Saisinko tämän: ${i.fi}`,['has','a']],[`I would like the ${i.en} please`,`Haluaisin tämän: ${i.fi}`,['likes','am']]][Math.random()*2|0];
- L={v:6,buy:k,ws:pool,q:d<2?[{type:'teach',x},{type:'word',x,n:3}]:[{type:'teach',x},{type:'build',x:s}],i:0,miss:0};show();
+ L={v:6,buy:k,ws:pool,q:st.build?[{type:'teach',x},{type:'build',x:s,easy:st.build===1}]:[{type:'teach',x},{type:'word',x,n:3}],i:0,miss:0};show();
 }
 // Parit, jotka voisivat molemmat sopia samaan toiveeseen: ei näytetä yhtä aikaa
 const CLASH=['cap sunglasses','umbrella boots','umbrella cap','umbrella woolly','umbrella tophat','party balloon','bowtie tophat','bowtie crown','bowtie party','backpack glasses','woolly scarf','chair bed','rug bed','rug boots','rug skates','clock picture','table bookshelf','table chair','bookshelf backpack','bookshelf glasses','fireplace scarf','fireplace woolly','fireplace bed','fireplace lamp','fireplace rug','plant goldfish','lamp glasses','snail goldfish','ladybird goldfish','teapot fireplace'];
@@ -821,13 +830,169 @@ function tell(){
  }
 }
 
+
+// ---- Omat sanat: {id, n: nimi, from: luokka josta alkaen ehdotetaan, key: kirjoitetaanko, w: [[englanti, suomi]], done: tehdyt osat, ex: kokeen tulos, paid: palkitut osat}
+const clean=(t,and)=>t.replace(/[<>"`]/g,'').replace(/&/g,and).replace(/\s+/g,' ').trim().slice(0,60);
+// Rivi kerrallaan: apple = omena. Myös sarkain, viiva, puolipiste, kaksoispiste ja yksi pilkku kelpaavat.
+function parse(text){
+ const ok=[],bad=[];
+ for(let r of text.split('\n')){
+  r=r.replace(/^\s*(\d+[.)]|[•*-])\s+/,'').trim();if(!r)continue;
+  let p=null;for(const s of [/=/,/\t+/,/\s[–—-]+\s/,/;/,/:/]){const m=r.match(s);if(m){p=[r.slice(0,m.index),r.slice(m.index+m[0].length)];break}}
+  if(!p&&r.split(',').length===2)p=r.split(',');
+  const a=p&&clean(p[0],' and '),b=p&&clean(p[1],' ja ');
+  if(!a||!b)bad.push(clean(r,'+'));else if(!ok.some(o=>norm(o[0])===norm(a)))ok.push([a,b]);
+ }
+ return {ok:ok.slice(0,100),bad};
+}
+const list=i=>S.lists.find(l=>l.id===i);
+// Jos sana on jo pelissä samalla suomennoksella, käytetään sen kuvaa
+const PICS=new Map(U.flatMap(u=>u.w.map(x=>[norm(x[0])+'|'+norm(x[1]),x[2]])));
+const full3=l=>l.w.map(([a,b])=>[a,b,PICS.get(norm(a)+'|'+norm(b))||'']);
+function regOwn(){
+ for(const w in WORDS)if(WORDS[w].own)delete WORDS[w];
+ for(const l of S.lists){const pool=full3(l);for(const x of pool)if(!WORDS[x[0]]||WORDS[x[0]].own&&WORDS[x[0]].from>l.from)WORDS[x[0]]={x,pool,own:1,from:l.from}}
+}
+regOwn();
+// Enintään viisi sanaa kerralla, osat mahdollisimman tasaisia
+const parts=l=>{const w=full3(l),k=Math.ceil(w.length/5),o=[];for(let i=0,at=0;i<k;i++){const n=Math.ceil((w.length-at)/(k-i));o.push(w.slice(at,at+n));at+=n}return o};
+const nextPart=l=>parts(l).findIndex((_,i)=>!l.done.includes(i));
+const suggested=()=>S.lists.filter(l=>l.from<=S.c&&!l.ex);
+const uniq=w=>w.filter((x,i)=>w.findIndex(y=>norm(y[1])===norm(x[1]))===i);
+function ownLesson(i,part){
+ const l=list(i),w=parts(l)[part],a=w.slice(0,3),b=w.slice(3),all=full3(l),q=[];
+ for(const [set,know] of [[a,a],[b,w]])if(set.length)q.push(...set.map(x=>Q('teach',x)),...mix(set).map(x=>Q('listen',x,{n:3,pool:know})));
+ const pr=uniq(w);if(pr.length>1)q.push({type:'pairs',ws:pr,n:pr.length});
+ q.push(...mix(w).slice(0,3).map(x=>Q('word',x,{pool:all})));if(l.key)q.push(...mix(w).slice(0,2).map(x=>Q('type',x)));
+ L={v:6,own:i,part,ws:w,q,i:0,miss:0};show();
+}
+function ownExam(i){
+ const l=list(i),pool=full3(l),w=mix(pool).slice(0,15),q=w.map((x,n)=>Q(l.key&&n%3===2?'type':n%3===1?'listen':'word',x,{pool}));
+ L={v:6,test:'exam',own:i,ws:pool,good:0,bad:[],i:0,miss:0,q};show();
+}
+const pay=(l,key)=>{if(l.paid.includes(key))return 1;l.paid.push(key);return 5};
+function endOwnLesson(){
+ const l=list(L.own),n=parts(l).length,xp=pay(l,L.part);if(!l.done.includes(L.part))l.done.push(L.part);
+ parts(l)[L.part].forEach(x=>learn(x));reward(xp);save();const left=nextPart(l);paint();
+ app.innerHTML=`${hogPic()}<h1>Hyvä!</h1><p>${l.n}: ${l.done.length}/${n} osaa tehty. +${pts(xp)}</p>${left<0?'<p><b>Kaikki osat on tehty. Kokeile harjoituskoetta!</b></p>':''}`;enough();
+}
+function endOwnExam(){
+ const l=list(L.own),{good,bad,q}=L,n=q.length;
+ if(good>=need(n)){
+  l.ex=Math.max(l.ex||0,Math.round(100*good/n));full3(l).forEach(x=>learn(x,1));const xp=pay(l,'koe');reward(xp);save();paint();
+  app.innerHTML=`${hogPic()}<h1>Koe läpi!</h1><p>${l.n}: ${good}/${n} oikein, +${pts(xp)}</p>`;enough();return;
+ }
+ save();paint();
+ app.innerHTML=`${hogPic()}<h1>Melkein!</h1><p>${good}/${n} oikein. Kokeesta pääsee läpi, kun ${need(n)} on oikein. Voit yrittää niin monta kertaa kuin haluat.</p><h3>Näitä kannattaa harjoitella</h3><ul class="wrongs">${bad.map(x=>`<li><b lang="en">${x[0]}</b><br>${x[1]}</li>`).join('')}</ul>`;
+ app.append(el('button','Harjoittele näitä sanoja','go',()=>practice(bad.map(x=>x[0]))),el('button','Yritä koetta uudestaan','wide',()=>ownExam(l.id)),el('button','Takaisin','wide',()=>ownView(l.id)));
+}
+const fromTxt=p=>p===0?'kaikilla tasoilla':`${cls(p).n.replace('luokka','luokasta')} alkaen`;
+function own(){
+ paint();app.append(back('Etusivu',front),el('h1','Omat sanat'));
+ if(!S.lists.length)app.append(el('p','Lisää tänne sanat, joita koulussa on nyt opeteltavana. Peli tekee niistä harjoituksen ja kokeen.'));
+ const g=el('div','','list');
+ for(const l of S.lists)g.append(el('button',`<span class="row"><span>${l.n}</span><span class="end">${l.ex?'Koe '+l.ex+' %':l.done.length+'/'+parts(l).length}</span></span><small>${l.w.length} sanaa, ehdotetaan ${fromTxt(l.from)}</small>`,l.ex?'ok':'',()=>ownView(l.id)));
+ app.append(g,el('button',S.draft&&!S.draft.id?'Jatka kesken jäänyttä listaa':'Lisää uusi lista','go',()=>edit()),el('p','<small>Listat tallentuvat vain tähän puhelimeen.</small>'));
+}
+function ownView(i){
+ const l=list(i),ps=parts(l),nx=nextPart(l);paint();
+ app.append(back('Omat sanat',own),el('h1',l.n),el('p',`${l.w.length} sanaa, ehdotetaan ${fromTxt(l.from)}`,'stat'));
+ if(nx>=0)app.append(el('button',ps.length>1?`Harjoittele: osa ${nx+1}/${ps.length}`:'Harjoittele','go',()=>ownLesson(i,nx)),el('button','Tee harjoituskoe','wide',()=>ownExam(i)));
+ else app.append(el('button',l.ex?`Tee koe uudestaan (paras ${l.ex} %)`:'Tee harjoituskoe','go',()=>ownExam(i)));
+ if(l.done.length){const g=el('div','','grid');g.style.marginTop='14px';ps.forEach((_,n)=>{if(l.done.includes(n))g.append(el('button',`Osa ${n+1} uudestaan`,'',()=>ownLesson(i,n)))});app.append(g)}
+ app.append(el('ul',l.w.map(([a,b])=>`<li><b lang="en">${a}</b> = ${b}</li>`).join(''),'wrongs'));
+ const g=el('div','','grid'),cp=el('button','Kopioi lista','',()=>{const ok=t=>{cp.textContent=t};try{navigator.clipboard.writeText(l.w.map(x=>x.join(' = ')).join('\n')).then(()=>ok('Kopioitu!'),()=>ok('Ei onnistunut'))}catch(e){ok('Ei onnistunut')}});
+ g.append(el('button','Muokkaa','',()=>edit(i)),cp);app.append(g);
+ const rm=el('button','Poista lista','plain',()=>{if(rm.dataset.sure){S.lists=S.lists.filter(x=>x!==l);regOwn();save();own()}else{rm.dataset.sure=1;rm.textContent='Paina uudestaan, niin lista poistetaan'}});app.append(rm);
+}
+function edit(i){
+ const l=i&&list(i);
+ // Keskeneräinen lista säilyy, vaikka välillä avaisi kirjan kuvan toisessa sovelluksessa
+ if(!S.draft||S.draft.id!==(i||0))S.draft={id:i||0,n:l?l.n:'',from:l?l.from:S.c,key:l?l.key:S.c>=4,t:l?l.w.map(x=>x.join(' = ')).join('\n'):''};
+ const D=S.draft;paint();
+ app.append(back('Peruuta',()=>{delete S.draft;save();i?ownView(i):own()}),el('h1',i?'Muokkaa listaa':'Uusi lista'));
+ const f=el('form','','edit');
+ const lab=(t,c)=>{const d=el('label',`<b>${t}</b>`);d.append(c);f.append(d);return c};
+ const n=lab('Listan nimi',Object.assign(el('input',''),{id:'lista-nimi',value:D.n,placeholder:'Kappale 5',autocomplete:'off',maxLength:40}));
+ f.append(el('b','Mistä luokasta alkaen listaa ehdotetaan?'));
+ const g=el('div','','lv');for(const c of C){const b=el('button',c.p?c.n:'Alku','',()=>{D.from=c.p;draw()});b.type='button';b.dataset.p=c.p;g.append(b)}f.append(g);
+ const t=lab('Sanat: yksi rivi jokaiselle, englanti = suomi',Object.assign(el('textarea',''),{id:'lista-sanat',value:D.t,placeholder:'apple = omena\nbread = leipä\nmilk = maito',rows:9,spellcheck:false}));t.setAttribute('autocapitalize','none');t.setAttribute('autocorrect','off');
+ const info=el('div','');info.setAttribute('aria-live','polite');f.append(info);
+ const sw=el('button','Vaihda päittäin: suomi oli ensin','wide',()=>{const p=parse(t.value);t.value=[...p.ok.map(([a,b])=>b+' = '+a),...p.bad].join('\n');draw()});sw.type='button';f.append(sw);
+ const key=Object.assign(el('input',''),{id:'lista-kirjoitus',type:'checkbox',checked:!!D.key}),kl=el('label','','check');kl.append(key,el('span','Harjoitellaan myös kirjoittamista'));f.append(kl);
+ const sv=el('button','Tallenna lista','go');f.append(sv);app.append(f);
+ function draw(){
+  D.n=n.value;D.t=t.value;D.key=key.checked;save();
+  for(const b of g.children){const on=+b.dataset.p===D.from;b.className=on?'ok':'';b.setAttribute('aria-pressed',on)}
+  const p=parse(t.value),k=p.ok.length;sw.hidden=!k;
+  info.innerHTML=(k?`<p>${k===1?'1 sana löytyi':k+' sanaa löytyi'}. Ensimmäinen: <b lang="en">${p.ok[0][0]}</b> on suomeksi <b>${p.ok[0][1]}</b>.</p>`:'')+(k&&k<3?'<p>Lisää vielä vähintään kolmeen sanaan asti.</p>':'')+(p.bad.length?`<p>Näistä riveistä puuttuu = tai suomennos:<br><b>${p.bad.slice(0,5).join('<br>')}</b></p>`:'');
+  sv.disabled=k<3;
+ }
+ n.oninput=t.oninput=key.onchange=draw;draw();
+ f.onsubmit=e=>{
+  e.preventDefault();const w=parse(t.value).ok;if(w.length<3)return;
+  const o=l||{id:'l'+Date.now().toString(36),done:[],ex:0,paid:[]},same=l&&JSON.stringify(l.w)===JSON.stringify(w);
+  Object.assign(o,{n:clean(n.value,' ja ')||`Lista ${S.lists.length+(l?0:1)}`,from:D.from,key:key.checked,w});if(!same){o.done=[];o.ex=0}
+  if(!l)S.lists.push(o);delete S.draft;regOwn();save();ownView(o.id);
+ };
+}
+
+
+// ---- Kielioppi: yksi asia jokaisessa osiossa 3. luokasta alkaen. r = sääntö, h = vihje, e = esimerkit, q = aukkotehtävät, v = [oikea, väärä, suomi]
+const GRAM=[
+{k:"an",p:3,t:"A vai an?",r:"Yhden asian eteen tulee englannissa usein pikkusana a tai an. A tulee, kun seuraava sana alkaa konsonanttiäänteellä. An tulee, kun se alkaa vokaaliäänteellä: a, e, i, o tai u.",h:"Kuuntele seuraavan sanan alku. Vokaalin eteen tulee an.",e:[["<b>a</b> cat", "kissa"], ["<b>an</b> apple", "omena"], ["<b>a</b> red apple", "punainen omena"]],q:[["This is ___ egg.", "Tämä on kananmuna.", ["an", "a"]], ["I see ___ dog.", "Näen koiran.", ["a", "an"]], ["She has ___ orange.", "Hänellä on appelsiini.", ["an", "a"]], ["I want ___ banana.", "Haluan banaanin.", ["a", "an"]], ["It is ___ elephant.", "Se on norsu.", ["an", "a"]], ["He has ___ brother.", "Hänellä on veli.", ["a", "an"]]],v:[["I have an umbrella.", "Minulla on sateenvarjo.", ["I have an umbrella.", "I have a umbrella."]], ["It is a green apple.", "Se on vihreä omena.", ["It is a green apple.", "It is an green apple."]]]},
+{k:"monikko",p:3,t:"Yksi vai monta?",r:"Kun asioita on monta, sanan loppuun tulee yleensä -s. Huomaa ero: suomeksi sanotaan kaksi kirjaa, mutta englanniksi two books. Joihinkin sanoihin tulee -es, kuten box, boxes.",h:"Jos asioita on monta, loppuun tulee -s.",e:[["one <b>book</b>, two <b>books</b>", "yksi kirja, kaksi kirjaa"], ["three <b>pencils</b>", "kolme kynää"], ["one <b>box</b>, two <b>boxes</b>", "yksi laatikko, kaksi laatikkoa"]],q:[["I have two ___.", "Minulla on kaksi veljeä.", ["brothers", "brother"]], ["There is one ___ in the bag.", "Laukussa on yksi kynä.", ["pencil", "pencils"]], ["I see five ___.", "Näen viisi lintua.", ["birds", "bird"]], ["She has a ___.", "Hänellä on kissa.", ["cat", "cats"]], ["We need three ___.", "Tarvitsemme kolme tuolia.", ["chairs", "chair"]], ["My ___ are in the bag.", "Kirjani ovat laukussa.", ["books", "book"]]],v:[["I have ten fingers.", "Minulla on kymmenen sormea.", ["I have ten fingers.", "I have ten finger."]], ["I see two boxes.", "Näen kaksi laatikkoa.", ["I see two boxes.", "I see two box."]]]},
+{k:"olla",p:3,t:"Am, is vai are?",r:"Suomen olla-verbi on englanniksi am, is tai are. Sana riippuu siitä, kenestä puhutaan: I am, you are, he is, she is, it is, we are, they are.",h:"I am. He, she, it is. You, we, they are.",e:[["I <b>am</b> happy.", "Olen iloinen."], ["She <b>is</b> my sister.", "Hän on siskoni."], ["They <b>are</b> at school.", "He ovat koulussa."]],q:[["I ___ nine years old.", "Olen yhdeksänvuotias.", ["am", "is", "are"]], ["You ___ my friend.", "Olet ystäväni.", ["are", "is", "am"]], ["The lamp ___ new.", "Lamppu on uusi.", ["is", "are", "am"]], ["We ___ at home.", "Olemme kotona.", ["are", "is", "am"]], ["My books ___ on the table.", "Kirjani ovat pöydällä.", ["are", "is", "am"]], ["He ___ tired.", "Hän on väsynyt.", ["is", "are", "am"]]],v:[["The cats are small.", "Kissat ovat pieniä.", ["The cats are small.", "The cats is small."]], ["I am hungry.", "Minulla on nälkä.", ["I am hungry.", "I is hungry."]]]},
+{k:"kenen",p:3,t:"My, your, his vai her?",r:"Pikkusana kertoo, kenen jokin on. My = minun, your = sinun, his = hänen (poika tai mies), her = hänen (tyttö tai nainen). Suomen päätettä ei tarvita: my nose = nenäni.",h:"Poika tai mies: his. Tyttö tai nainen: her.",e:[["<b>my</b> nose", "nenäni"], ["Leo and <b>his</b> dog", "Leo ja hänen koiransa"], ["Anna and <b>her</b> dog", "Anna ja hänen koiransa"]],q:[["I have a dog. ___ dog is big.", "Minulla on koira. Koirani on iso.", ["My", "His", "Her"]], ["Anna has a cat. ___ cat is black.", "Annalla on kissa. Hänen kissansa on musta.", ["Her", "His", "My"]], ["Leo has a bike. ___ bike is new.", "Leolla on pyörä. Hänen pyöränsä on uusi.", ["His", "Her", "My"]], ["Open ___ mouth!", "Avaa suusi!", ["your", "his", "her"]], ["My mother is here. That is ___ car.", "Äitini on täällä. Tuo on hänen autonsa.", ["her", "his", "my"]], ["My father is a cook. ___ hat is white.", "Isäni on kokki. Hänen hattunsa on valkoinen.", ["His", "Her", "Your"]]],v:[["Close your eyes.", "Sulje silmäsi.", ["Close your eyes.", "Close you eyes."]], ["This is my brother.", "Tämä on veljeni.", ["This is my brother.", "This is I brother."]]]},
+{k:"have",p:3,t:"Have vai has?",r:"Minulla on = I have. Kun puhutaan jostakusta toisesta (he, she, it tai nimi), sana on has: he has, Bella has.",h:"He, she, it has. Muut have.",e:[["I <b>have</b> a bike.", "Minulla on pyörä."], ["He <b>has</b> a car.", "Hänellä on auto."], ["They <b>have</b> a boat.", "Heillä on vene."]],q:[["I ___ a red bike.", "Minulla on punainen pyörä.", ["have", "has"]], ["My sister ___ a car.", "Siskollani on auto.", ["has", "have"]], ["We ___ a big house.", "Meillä on iso talo.", ["have", "has"]], ["The dog ___ a ball.", "Koiralla on pallo.", ["has", "have"]], ["You ___ blue eyes.", "Sinulla on siniset silmät.", ["have", "has"]], ["They ___ two cats.", "Heillä on kaksi kissaa.", ["have", "has"]]],v:[["Leo has a train.", "Leolla on juna.", ["Leo has a train.", "Leo have a train."]], ["I have a game.", "Minulla on peli.", ["I have a game.", "I has a game."]]]},
+{k:"paikka",p:3,t:"In, on vai under?",r:"Suomen päätteiden tilalla on englannissa usein pikkusana: in = sisällä, on = päällä, under = alla. Pikkusana tulee ennen paikkaa: in the bag = laukussa.",h:"In on sisällä, on on päällä, under on alla.",e:[["<b>in</b> the bag", "laukussa"], ["<b>on</b> the table", "pöydällä"], ["<b>under</b> the bed", "sängyn alla"]],q:[["The ball is ___ the box.", "Pallo on laatikossa.", ["in", "on", "under"]], ["The book is ___ the table.", "Kirja on pöydällä.", ["on", "in", "under"]], ["The cat is ___ the chair.", "Kissa on tuolin alla.", ["under", "on", "in"]], ["We are ___ the park.", "Olemme puistossa.", ["in", "on", "under"]], ["My shoes are ___ the bed.", "Kenkäni ovat sängyn alla.", ["under", "on", "in"]], ["The milk is ___ the fridge.", "Maito on jääkaapissa.", ["in", "on", "under"]]],v:[["The bird is on the roof.", "Lintu on katolla.", ["The bird is on the roof.", "The bird is roof on."]], ["The key is in my bag.", "Avain on laukussani.", ["The key is in my bag.", "The key is my bag in."]]]},
+{k:"aika",p:4,t:"On Monday, in May, at seven",r:"Ajan kanssa käytetään kolmea pikkusanaa. On tulee päivien eteen, in kuukausien ja vuodenaikojen eteen ja at kellonaikojen eteen.",h:"Päivä: on. Kuukausi ja vuodenaika: in. Kellonaika: at.",e:[["<b>on</b> Monday", "maanantaina"], ["<b>in</b> May", "toukokuussa"], ["<b>at</b> seven o'clock", "kello seitsemältä"]],q:[["School starts ___ eight.", "Koulu alkaa kahdeksalta.", ["at", "in", "on"]], ["I play football ___ Tuesday.", "Pelaan jalkapalloa tiistaina.", ["on", "in", "at"]], ["My birthday is ___ June.", "Syntymäpäiväni on kesäkuussa.", ["in", "on", "at"]], ["We swim ___ summer.", "Uimme kesällä.", ["in", "on", "at"]], ["The film starts ___ half past six.", "Elokuva alkaa puoli seitsemältä.", ["at", "on", "in"]], ["See you ___ Friday!", "Nähdään perjantaina!", ["on", "at", "in"]]],v:[["It is cold in winter.", "Talvella on kylmä.", ["It is cold in winter.", "It is cold on winter."]], ["I wake up at seven.", "Herään seitsemältä.", ["I wake up at seven.", "I wake up on seven."]]]},
+{k:"verbins",p:4,t:"He eats: verbin -s",r:"Kun tekijä on he, she, it tai yksi nimi, verbin loppuun tulee -s: I eat, mutta he eats. Joihinkin tulee -es, kuten go, goes ja do, does.",h:"He, she, it: verbiin tulee -s.",e:[["I <b>eat</b> breakfast.", "Syön aamiaista."], ["She <b>eats</b> breakfast.", "Hän syö aamiaista."], ["He <b>goes</b> to school.", "Hän käy koulua."]],q:[["My brother ___ milk.", "Veljeni juo maitoa.", ["drinks", "drink"]], ["I ___ lunch at school.", "Syön lounasta koulussa.", ["eat", "eats"]], ["She ___ up at seven.", "Hän herää seitsemältä.", ["wakes", "wake"]], ["They ___ football.", "He pelaavat jalkapalloa.", ["play", "plays"]], ["Otto ___ all winter.", "Otto nukkuu koko talven.", ["sleeps", "sleep"]], ["He ___ to school by bus.", "Hän menee kouluun bussilla.", ["goes", "go"]]],v:[["Bella likes carrots.", "Bella pitää porkkanoista.", ["Bella likes carrots.", "Bella like carrots."]], ["We like summer.", "Pidämme kesästä.", ["We like summer.", "We likes summer."]]]},
+{k:"this",p:4,t:"This, that, these ja those",r:"This = tämä (lähellä) ja that = tuo (kauempana). Kun asioita on monta, these = nämä ja those = nuo.",h:"Yksi: this tai that. Monta: these tai those.",e:[["<b>This</b> leaf is red.", "Tämä lehti on punainen."], ["<b>That</b> bird is big.", "Tuo lintu on iso."], ["<b>These</b> are my books.", "Nämä ovat minun kirjani."]],q:[["___ is my friend.", "Tämä on ystäväni.", ["This", "These", "Those"]], ["___ shoes are new.", "Nämä kengät ovat uudet.", ["These", "This", "That"]], ["___ tree is old.", "Tuo puu on vanha.", ["That", "Those", "These"]], ["___ birds are singing.", "Nuo linnut laulavat.", ["Those", "That", "This"]], ["I like ___ picture.", "Pidän tästä kuvasta.", ["this", "these", "those"]], ["Can I have ___ apples?", "Saanko nuo omenat?", ["those", "that", "this"]]],v:[["These flowers are yellow.", "Nämä kukat ovat keltaisia.", ["These flowers are yellow.", "This flowers are yellow."]], ["That is my house.", "Tuo on minun taloni.", ["That is my house.", "Those is my house."]]]},
+{k:"monikko2",p:4,t:"Sheep, children ja feet",r:"Jotkin sanat eivät saa loppuun -s:ää, kun niitä on monta. Ne opetellaan ulkoa: child, children, foot, feet, tooth, teeth, man, men ja mouse, mice. Sheep on samanlainen, oli niitä yksi tai monta.",h:"Tämä sana on poikkeus, eikä siihen tule -s:ää.",e:[["one <b>child</b>, two <b>children</b>", "yksi lapsi, kaksi lasta"], ["one <b>foot</b>, two <b>feet</b>", "yksi jalka, kaksi jalkaa"], ["one <b>sheep</b>, two <b>sheep</b>", "yksi lammas, kaksi lammasta"]],q:[["The farmer has ten ___.", "Maanviljelijällä on kymmenen lammasta.", ["sheep", "sheeps"]], ["There are three ___ in the car.", "Autossa on kolme lasta.", ["children", "childs", "child"]], ["I have two ___.", "Minulla on kaksi jalkaa.", ["feet", "foots", "foot"]], ["The cat sees four ___.", "Kissa näkee neljä hiirtä.", ["mice", "mouses", "mouse"]], ["Two ___ are working here.", "Täällä työskentelee kaksi miestä.", ["men", "mans", "man"]], ["Brush your ___!", "Harjaa hampaasi!", ["teeth", "tooths", "tooth"]]],v:[["The children are happy.", "Lapset ovat iloisia.", ["The children are happy.", "The childs are happy."]], ["I can see one mouse.", "Näen yhden hiiren.", ["I can see one mouse.", "I can see one mice."]]]},
+{k:"ing",p:4,t:"Juuri nyt: -ing",r:"Kun jotain tapahtuu juuri nyt, tarvitaan kaksi osaa: am, is tai are ja verbi, jonka lopussa on -ing. I am writing = kirjoitan juuri nyt.",h:"Juuri nyt: am, is tai are ja verbiin -ing.",e:[["I <b>am reading</b>.", "Luen juuri nyt."], ["She <b>is singing</b>.", "Hän laulaa juuri nyt."], ["They <b>are playing</b>.", "He leikkivät juuri nyt."]],q:[["She is ___ a letter.", "Hän kirjoittaa kirjettä.", ["writing", "write", "writes"]], ["We ___ listening to music.", "Kuuntelemme musiikkia.", ["are", "is", "am"]], ["I ___ drawing a horse.", "Piirrän hevosta.", ["am", "is", "are"]], ["He is ___ a scarf.", "Hänellä on huivi kaulassa.", ["wearing", "wear", "wears"]], ["The dog is ___ now.", "Koira nukkuu nyt.", ["sleeping", "sleep", "sleeps"]], ["They are ___ a song.", "He laulavat laulua.", ["singing", "sing", "sings"]]],v:[["It is raining.", "Sataa.", ["It is raining.", "It raining."]], ["I am eating an apple.", "Syön omenaa.", ["I am eating an apple.", "I am eat an apple."]]]},
+{k:"dodoes",p:4,t:"Kysymys: do vai does?",r:"Moni englannin kysymys alkaa sanalla do tai does. Does tulee, kun kysytään jostakusta toisesta (he, she, it tai nimi). Does vie -s:n verbiltä: She likes, mutta Does she like?",h:"Do you? Do they? Does he? Does she?",e:[["<b>Do</b> you <b>like</b> milk?", "Pidätkö maidosta?"], ["<b>Does</b> she <b>like</b> milk?", "Pitääkö hän maidosta?"], ["<b>Do</b> they <b>live</b> here?", "Asuvatko he täällä?"]],q:[["___ you speak English?", "Puhutko englantia?", ["Do", "Does", "Are"]], ["___ he play football?", "Pelaako hän jalkapalloa?", ["Does", "Do", "Is"]], ["___ they like purple?", "Pitävätkö he violetista?", ["Do", "Does", "Are"]], ["___ your sister have an umbrella?", "Onko siskollasi sateenvarjo?", ["Does", "Do", "Is"]], ["Does he ___ candles?", "Pitääkö hän kynttilöistä?", ["like", "likes", "liking"]], ["Where ___ you live?", "Missä asut?", ["do", "does", "are"]]],v:[["Does she have a cat?", "Onko hänellä kissa?", ["Does she have a cat?", "Does she has a cat?"]], ["Do you like orange?", "Pidätkö oranssista?", ["Do you like orange?", "Like you orange?"]]]},
+{k:"dont",p:4,t:"Kielto: don't vai doesn't?",r:"Kielto tehdään yleensä sanalla don't tai doesn't. Doesn't tulee, kun tekijä on he, she, it tai yksi nimi. Sen jälkeen verbissä ei ole -s:ää: He doesn't eat.",h:"He, she, it doesn't. Muut don't. Verbiin ei tule -s:ää.",e:[["I <b>don't</b> know.", "En tiedä."], ["She <b>doesn't</b> like tea.", "Hän ei pidä teestä."], ["They <b>don't</b> sleep.", "He eivät nuku."]],q:[["I ___ like medicine.", "En pidä lääkkeistä.", ["don't", "doesn't", "am not"]], ["She ___ have a fever.", "Hänellä ei ole kuumetta.", ["doesn't", "don't", "isn't"]], ["We ___ live in Sweden.", "Emme asu Ruotsissa.", ["don't", "doesn't", "aren't"]], ["Otto doesn't ___ tea.", "Otto ei juo teetä.", ["drink", "drinks", "drinking"]], ["They ___ know.", "He eivät tiedä.", ["don't", "doesn't", "aren't"]], ["My cat ___ eat carrots.", "Kissani ei syö porkkanoita.", ["doesn't", "don't", "isn't"]]],v:[["He doesn't play tennis.", "Hän ei pelaa tennistä.", ["He doesn't play tennis.", "He don't play tennis."]], ["I don't know.", "En tiedä.", ["I don't know.", "I not know."]]]},
+{k:"can",p:4,t:"Can ja can't",r:"Can tarkoittaa, että joku osaa, voi tai saa tehdä jotain. Can't on sen kielto. Can on aina samanlainen, eikä sen jälkeen tulevaan verbiin tule -s:ää: he can run.",h:"Can on aina can, ja verbi sen jälkeen on ilman päätettä.",e:[["A fox <b>can</b> run.", "Kettu osaa juosta."], ["Fish <b>can't</b> walk.", "Kalat eivät osaa kävellä."], ["<b>Can</b> I go out?", "Saanko mennä ulos?"]],q:[["A doctor ___ help you.", "Lääkäri voi auttaa sinua.", ["can", "cans", "is"]], ["She can ___ very fast.", "Hän osaa juosta hyvin nopeasti.", ["run", "runs", "running"]], ["Penguins ___ fly.", "Pingviinit eivät osaa lentää.", ["can't", "aren't", "doesn't"]], ["___ I open the window?", "Saanko avata ikkunan?", ["Can", "Am", "Does"]], ["He can ___ English.", "Hän osaa puhua englantia.", ["speak", "speaks", "speaking"]], ["Squirrels can ___ trees.", "Oravat osaavat kiivetä puihin.", ["climb", "climbs", "climbing"]]],v:[["He can swim.", "Hän osaa uida.", ["He can swim.", "He can swims."]], ["Can you help me?", "Voitko auttaa minua?", ["Can you help me?", "Do you can help me?"]]]},
+{k:"likeing",p:5,t:"I like swimming",r:"Kun kerrot, minkä tekemisestä pidät, verbin loppuun tulee -ing: I like swimming = pidän uimisesta. Sama sopii sanoihin love (rakastaa) ja hate (inhota). Myös I like to swim on oikein.",h:"Like, love ja hate: seuraavaan verbiin tulee -ing.",e:[["I like <b>swimming</b>.", "Pidän uimisesta."], ["She loves <b>reading</b>.", "Hän rakastaa lukemista."], ["He hates <b>running</b>.", "Hän inhoaa juoksemista."]],q:[["I like ___.", "Pidän hiihtämisestä.", ["skiing", "ski", "skis"]], ["She loves ___ to music.", "Hän rakastaa musiikin kuuntelua.", ["listening", "listen", "listens"]], ["We like ___ football.", "Pidämme jalkapallon pelaamisesta.", ["playing", "play", "plays"]], ["He hates ___ up early.", "Hän inhoaa aikaisin heräämistä.", ["waking", "wake", "wakes"]], ["Do you like ___?", "Pidätkö kokkaamisesta?", ["cooking", "cook", "cooks"]], ["They love ___ pictures.", "He rakastavat kuvien maalaamista.", ["painting", "paint", "paints"]]],v:[["I like reading books.", "Pidän kirjojen lukemisesta.", ["I like reading books.", "I like read books."]], ["She likes skating.", "Hän pitää luistelusta.", ["She likes skating.", "She likes skate."]]]},
+{k:"waswere",p:5,t:"Was vai were?",r:"Kun puhutaan menneestä, am ja is muuttuvat muotoon was, ja are muuttuu muotoon were: I was, he was, mutta you were, we were, they were.",h:"I, he, she, it was. You, we, they were.",e:[["I <b>was</b> tired.", "Olin väsynyt."], ["It <b>was</b> cold.", "Oli kylmä."], ["We <b>were</b> at home.", "Olimme kotona."]],q:[["I ___ at a concert yesterday.", "Olin eilen konsertissa.", ["was", "were", "am"]], ["The drums ___ too loud.", "Rummut olivat liian kovalla.", ["were", "was", "is"]], ["She ___ a singer.", "Hän oli laulaja.", ["was", "were", "are"]], ["We ___ at home last night.", "Olimme eilen illalla kotona.", ["were", "was", "is"]], ["My computer ___ very old.", "Tietokoneeni oli hyvin vanha.", ["was", "were", "are"]], ["___ you tired yesterday?", "Olitko eilen väsynyt?", ["Were", "Was", "Are"]]],v:[["They were happy.", "He olivat iloisia.", ["They were happy.", "They was happy."]], ["It was cold yesterday.", "Eilen oli kylmä.", ["It was cold yesterday.", "It is cold yesterday."]]]},
+{k:"omistus",p:5,t:"Kenen? Heittomerkki ja s",r:"Omistajan perään tulee heittomerkki ja s: Olive's glasses = Oliven silmälasit. Se vastaa siis usein suomen -n-päätettä. Omistaja sanotaan ensin.",h:"Ensin omistaja, sitten 's ja vasta sitten asia.",e:[["<b>Olive's</b> glasses", "Oliven silmälasit"], ["my <b>mother's</b> phone", "äitini puhelin"], ["the <b>dog's</b> name", "koiran nimi"]],q:[["This is ___ camera.", "Tämä on Leon kamera.", ["Leo's", "Leos", "Leo"]], ["My ___ phone is new.", "Äitini puhelin on uusi.", ["mother's", "mothers", "mother"]], ["Where is ___ wallet?", "Missä Annan lompakko on?", ["Anna's", "Annas", "Anna"]], ["What is the ___ name?", "Mikä koiran nimi on?", ["dog's", "dogs", "dog"]], ["That is my ___ watch.", "Tuo on isäni rannekello.", ["father's", "fathers", "father"]], ["The ___ book is on the table.", "Opettajan kirja on pöydällä.", ["teacher's", "teachers", "teacher"]]],v:[["Bella's letter is here.", "Bellan kirje on täällä.", ["Bella's letter is here.", "Letter Bella's is here."]], ["This is my brother's room.", "Tämä on veljeni huone.", ["This is my brother's room.", "This is my brother room."]]]},
+{k:"someany",p:5,t:"Some vai any?",r:"Some ja any tarkoittavat vähän, joitakin tai yhtään. Some tulee tavalliseen lauseeseen. Any tulee kieltoon ja useimpiin kysymyksiin.",h:"Tavallinen lause: some. Kielto ja kysymys: any.",e:[["I have <b>some</b> milk.", "Minulla on vähän maitoa."], ["I don't have <b>any</b> milk.", "Minulla ei ole yhtään maitoa."], ["Do you have <b>any</b> milk?", "Onko sinulla yhtään maitoa?"]],q:[["There are ___ forks on the table.", "Pöydällä on joitakin haarukoita.", ["some", "any"]], ["There isn't ___ bread.", "Leipää ei ole yhtään.", ["any", "some"]], ["Are there ___ spoons in the box?", "Onko laatikossa yhtään lusikoita?", ["any", "some"]], ["I need ___ water.", "Tarvitsen vähän vettä.", ["some", "any"]], ["We don't have ___ plates.", "Meillä ei ole yhtään lautasia.", ["any", "some"]], ["She bought ___ cheese in France.", "Hän osti Ranskasta vähän juustoa.", ["some", "any"]]],v:[["I have some friends in Spain.", "Minulla on ystäviä Espanjassa.", ["I have some friends in Spain.", "I have any friends in Spain."]], ["I don't have any money.", "Minulla ei ole yhtään rahaa.", ["I don't have any money.", "I don't have some money."]]]},
+{k:"vertailu",p:5,t:"Big, bigger, the biggest",r:"Lyhyitä sanoja verrataan päätteillä: -er tarkoittaa -mpi ja -est tarkoittaa -in. Kuin on englanniksi than. Good on poikkeus: good, better, the best.",h:"Kahden vertailu: -er than. Kaikista eniten: the ja -est.",e:[["bigg<b>er than</b> a lion", "isompi kuin leijona"], ["the small<b>est</b> ant", "pienin muurahainen"], ["good, <b>better</b>, the <b>best</b>", "hyvä, parempi, paras"]],q:[["A horse is ___ than a dog.", "Hevonen on nopeampi kuin koira.", ["faster", "fast", "fastest"]], ["This is the ___ spider in the world.", "Tämä on maailman suurin hämähäkki.", ["biggest", "bigger", "big"]], ["A fox is smaller ___ a bear.", "Kettu on pienempi kuin karhu.", ["than", "then", "as"]], ["My cat is ___ than your cat.", "Kissani on vanhempi kuin sinun kissasi.", ["older", "old", "oldest"]], ["Today is the ___ day of the year.", "Tänään on vuoden kylmin päivä.", ["coldest", "colder", "cold"]], ["This song is ___ than that one.", "Tämä laulu on parempi kuin tuo.", ["better", "gooder", "best"]]],v:[["A bee is smaller than a bird.", "Mehiläinen on pienempi kuin lintu.", ["A bee is smaller than a bird.", "A bee is more small than a bird."]], ["He is the best player.", "Hän on paras pelaaja.", ["He is the best player.", "He is the goodest player."]]]},
+{k:"mennyted",p:5,t:"Mitä tapahtui? -ed",r:"Kun jotain on jo tapahtunut, moni verbi saa loppuun -ed: walk, walked. Muoto on sama kaikille tekijöille. Jotkin verbit muuttuvat kokonaan: go, went, eat, ate ja see, saw.",h:"Mennyt aika: -ed tai verbin oma muoto, kuten went.",e:[["We <b>walked</b> home.", "Kävelimme kotiin."], ["She <b>played</b> outside.", "Hän leikki ulkona."], ["I <b>went</b> to the lake.", "Menin järvelle."]],q:[["We ___ ten kilometres yesterday.", "Kävelimme eilen kymmenen kilometriä.", ["walked", "walk", "walking"]], ["She ___ pasta last night.", "Hän kokkasi eilen illalla pastaa.", ["cooked", "cook", "cooking"]], ["I ___ to the lake last Sunday.", "Menin viime sunnuntaina järvelle.", ["went", "goed", "go"]], ["He ___ all the cake yesterday!", "Hän söi eilen koko kakun!", ["ate", "eated", "eat"]], ["They ___ games at the party last night.", "He pelasivat eilen juhlissa pelejä.", ["played", "play", "playing"]], ["We ___ a fox yesterday.", "Näimme eilen ketun.", ["saw", "seed", "see"]]],v:[["I helped my father yesterday.", "Autoin eilen isääni.", ["I helped my father yesterday.", "I help my father yesterday."]], ["She opened the present yesterday.", "Hän avasi lahjan eilen.", ["She opened the present yesterday.", "She opens the present yesterday."]]]},
+{k:"did",p:5,t:"Did ja didn't",r:"Menneen ajan kysymys alkaa usein sanalla did, ja kielto on didn't. Niiden jälkeen verbi on taas perusmuodossa: I saw, mutta Did you see? ja I didn't see.",h:"Did ja didn't: verbi palaa perusmuotoon.",e:[["<b>Did</b> you <b>see</b> it?", "Näitkö sen?"], ["I <b>didn't see</b> it.", "En nähnyt sitä."], ["<b>Did</b> he <b>go</b> home?", "Menikö hän kotiin?"]],q:[["___ you sleep well last night?", "Nukuitko viime yönä hyvin?", ["Did", "Do", "Were"]], ["I ___ see the film yesterday.", "En nähnyt elokuvaa eilen.", ["didn't", "don't", "wasn't"]], ["Did she ___ a new phone?", "Ostiko hän uuden puhelimen?", ["buy", "bought", "buys"]], ["He didn't ___ home.", "Hän ei tullut kotiin.", ["come", "came", "comes"]], ["___ they win the game yesterday?", "Voittivatko he eilen pelin?", ["Did", "Do", "Were"]], ["We didn't ___ anything.", "Emme syöneet mitään.", ["eat", "ate", "eating"]]],v:[["Did you go to school?", "Menitkö kouluun?", ["Did you go to school?", "Did you went to school?"]], ["I didn't know.", "En tiennyt.", ["I didn't know.", "I didn't knew."]]]},
+{k:"muchmany",p:6,t:"Much vai many?",r:"Kumpikin tarkoittaa paljon. Many tulee, kun asiat voi laskea: many eggs. Much tulee, kun niitä ei lasketa kappaleittain: much milk. Tavallisessa lauseessa sanotaan usein a lot of, ja se sopii molempiin.",h:"Voiko niitä laskea yksi, kaksi, kolme? Silloin many.",e:[["How <b>many</b> eggs?", "Kuinka monta kananmunaa?"], ["How <b>much</b> milk?", "Kuinka paljon maitoa?"], ["<b>a lot of</b> eggs and milk", "paljon kananmunia ja maitoa"]],q:[["How ___ eggs do we need?", "Montako kananmunaa tarvitsemme?", ["many", "much"]], ["How ___ milk do you want?", "Kuinka paljon maitoa haluat?", ["much", "many"]], ["There are too ___ plates here.", "Täällä on liian monta lautasta.", ["many", "much"]], ["I don't have ___ time.", "Minulla ei ole paljon aikaa.", ["much", "many"]], ["How ___ mushrooms did you find?", "Montako sientä löysit?", ["many", "much"]], ["We don't need ___ sugar.", "Emme tarvitse paljon sokeria.", ["much", "many"]]],v:[["How many pancakes did you eat?", "Montako pannukakkua söit?", ["How many pancakes did you eat?", "How much pancakes did you eat?"]], ["How much water is there?", "Kuinka paljon vettä siellä on?", ["How much water is there?", "How many water is there?"]]]},
+{k:"should",p:6,t:"Should, must ja don't have to",r:"Should = pitäisi. Must = täytyy. Mustn't = ei saa. Don't have to = ei tarvitse. Varo: mustn't on kielto, se ei tarkoita ei tarvitse.",h:"Pitäisi: should. Täytyy: must. Ei saa: mustn't. Ei tarvitse: don't have to.",e:[["You <b>should</b> sleep.", "Sinun pitäisi nukkua."], ["You <b>mustn't</b> go.", "Et saa mennä."], ["You <b>don't have to</b> go.", "Sinun ei tarvitse mennä."]],q:[["You ___ recycle your bottles.", "Sinun pitäisi kierrättää pullosi.", ["should", "mustn't", "don't have to"]], ["You ___ swim here! It is dangerous.", "Täällä ei saa uida! Se on vaarallista.", ["mustn't", "don't have to", "should"]], ["We ___ go now. The bus is leaving.", "Meidän täytyy lähteä nyt. Bussi on lähdössä.", ["must", "mustn't", "don't have to"]], ["You ___ wait for me.", "Sinun ei tarvitse odottaa minua.", ["don't have to", "mustn't", "must"]], ["He should ___ more water.", "Hänen pitäisi juoda enemmän vettä.", ["drink", "drinks", "drinking"]], ["You ___ throw batteries in the bin.", "Paristoja ei saa heittää roskikseen.", ["mustn't", "should", "must"]]],v:[["You should sleep more.", "Sinun pitäisi nukkua enemmän.", ["You should sleep more.", "You should to sleep more."]], ["She must go now.", "Hänen täytyy mennä nyt.", ["She must go now.", "She must goes now."]]]},
+{k:"will",p:6,t:"Mitä tapahtuu huomenna?",r:"Suomeksi sanotaan huomenna sataa, mutta englanniksi tuleva aika näkyy lauseessa. Will kertoo, mitä luulet tapahtuvan. Going to kertoo, mitä joku aikoo tehdä.",h:"Will ja verbi, tai am, is, are going to ja verbi.",e:[["It <b>will rain</b> tomorrow.", "Huomenna sataa."], ["I <b>am going to watch</b> a film.", "Aion katsoa elokuvan."], ["She <b>will help</b> you.", "Hän auttaa sinua."]],q:[["It ___ be sunny tomorrow.", "Huomenna on aurinkoista.", ["will", "was", "is"]], ["She is going ___ a cartoon.", "Hän aikoo katsoa piirretyn.", ["to watch", "watch", "watches"]], ["I ___ going to buy a new jacket.", "Aion ostaa uuden takin.", ["am", "will", "is"]], ["We ___ help you tomorrow.", "Autamme sinua huomenna.", ["will", "are", "were"]], ["They will ___ late.", "He myöhästyvät.", ["be", "are", "is"]], ["___ it snow next week?", "Sataako ensi viikolla lunta?", ["Will", "Is", "Was"]]],v:[["It will rain tonight.", "Illalla sataa.", ["It will rain tonight.", "It will rains tonight."]], ["I am going to call you.", "Aion soittaa sinulle.", ["I am going to call you.", "I going to call you."]]]},
+{k:"moremost",p:6,t:"More ja the most",r:"Pitkiin sanoihin ei tule päätettä -er tai -est. Niiden eteen tulee more tai the most: interesting, more interesting, the most interesting.",h:"Pitkä sana: more tai the most. Lyhyt sana: -er tai -est.",e:[["<b>more</b> dangerous <b>than</b> fog", "vaarallisempi kuin sumu"], ["the <b>most</b> beautiful planet", "kaunein planeetta"], ["bigg<b>er than</b> the moon", "suurempi kuin kuu"]],q:[["A volcano is ___ dangerous than fog.", "Tulivuori on vaarallisempi kuin sumu.", ["more", "most", "much"]], ["This is the ___ beautiful planet of all.", "Tämä on kaikkein kaunein planeetta.", ["most", "more", "much"]], ["The rocket was ___ expensive than the car.", "Raketti oli kalliimpi kuin auto.", ["more", "most", "very"]], ["Space is the ___ interesting thing I know.", "Avaruus on kiinnostavin asia, jonka tiedän.", ["most", "more", "very"]], ["The Sun is ___ than the Earth.", "Aurinko on suurempi kuin maapallo.", ["bigger", "more big", "biggest"]], ["This test is ___ difficult than the last one.", "Tämä koe on vaikeampi kuin edellinen.", ["more", "most", "very"]]],v:[["This book is more interesting.", "Tämä kirja on kiinnostavampi.", ["This book is more interesting.", "This book is interestinger."]], ["The moon is smaller than the Earth.", "Kuu on pienempi kuin maapallo.", ["The moon is smaller than the Earth.", "The moon is more small than the Earth."]]]},
+{k:"havedone",p:6,t:"I have done: olen tehnyt",r:"Kun jokin on jo tehty eikä kerrota milloin, käytetään have tai has ja verbin kolmatta muotoa: I have seen it = olen nähnyt sen. Jos kerrot ajan, käytä tavallista mennyttä aikaa: I saw it yesterday.",h:"Have tai has ja kolmas muoto. Jos aika kerrotaan, tavallinen mennyt aika.",e:[["I <b>have eaten</b>.", "Olen syönyt."], ["She <b>has lost</b> her keys.", "Hän on hukannut avaimensa."], ["I <b>saw</b> it <b>yesterday</b>.", "Näin sen eilen."]],q:[["I have ___ this film.", "Olen nähnyt tämän elokuvan.", ["seen", "saw", "see"]], ["She ___ lost her keys.", "Hän on hukannut avaimensa.", ["has", "have", "is"]], ["Have you ever ___ to London?", "Oletko koskaan käynyt Lontoossa?", ["been", "was", "be"]], ["They ___ done their homework.", "He ovat tehneet läksynsä.", ["have", "has", "are"]], ["He has never ___ sushi.", "Hän ei ole koskaan syönyt sushia.", ["eaten", "ate", "eat"]], ["I ___ him yesterday.", "Näin hänet eilen.", ["saw", "have seen", "seen"]]],v:[["We have lived here for ten years.", "Olemme asuneet täällä kymmenen vuotta.", ["We have lived here for ten years.", "We has lived here for ten years."]], ["I have written a book.", "Olen kirjoittanut kirjan.", ["I have written a book.", "I have wrote a book."]]]}
+];
+S.gr=S.gr||{};
+const gramOf=g=>{const p=g[0].p;return p?GRAM.filter(x=>x.p===p)[GR[p].indexOf(g)]:null};
+function gram(k){
+ const x=GRAM.find(x=>x.k===k),h={hint:x.h},half=Math.ceil(x.q.length/2),q=mix(x.q).map(y=>Q('gap',y,h)),v=mix(x.v).map(y=>Q('right',y,h));
+ L={v:6,gram:k,ws:[],q:[{type:'rule'},...q.slice(0,half),v[0],...q.slice(half),v[1]],i:0,miss:0};show();
+}
+function endGram(){
+ const x=GRAM.find(x=>x.k===L.gram),first=!S.gr[x.k],stars=L.miss===0?3:L.miss<=2?2:1,xp=first?5:1;S.gr[x.k]=Math.max(stars,S.gr[x.k]||0);
+ reward(xp);save();paint();
+ app.innerHTML=`${hogPic()}<h1>Hyvä!</h1>${L0(stars)}<p>${x.t}</p><p>+${pts(xp)}</p>`;enough();
+}
+function gramAll(){
+ paint();app.append(back('Takaisin',home),el('h1','Kielioppi'),el('p','Jokaisessa on lyhyt sääntö ja kahdeksan tehtävää. Voit avata minkä tahansa.'));
+ for(const c of C){const a=GRAM.filter(x=>x.p===c.p);if(!a.length)continue;
+  const l=el('div','','list');for(const x of a)l.append(el('button',`<span class="row"><span>${x.t}</span><span class="stars">${starTxt(S.gr[x.k]||0)}</span></span>`,S.gr[x.k]?'ok':'',()=>gram(x.k)));
+  app.append(el('h3',c.n),l);
+ }
+}
+
 // ---- Näkymät
 function front(){
  paint();app.innerHTML=scene();
  if(started()){
   const u=unit(S.u),[a,b]=total();
   app.append(el('button',`Jatka peliä<br><small>${cls(u.p).n}: ${u.n}</small>`,'go',home));
-  app.append(el('button',`Siilin kauppa<br><small>Sinulla on ${pts(cash())}</small>`,'wide',shop));
+  const one=el('div','','grid');one.style.marginTop='14px';one.append(el('button',`Siilin kauppa<br><small>${pts(cash())}</small>`,'',shop),el('button',`Omat sanat<br><small>${S.lists.length?S.lists.length===1?'1 lista':S.lists.length+' listaa':'Koulun sanat'}</small>`,'',own));app.append(one);
   const two=el('div','','grid');two.style.marginTop='14px';two.append(el('button','Valitse taso','',levels),el('button','Aloita alusta','',askReset));app.append(two);
   app.append(el('div',`<div class="row" style="margin-top:22px"><b>Koko polku</b><b>${pct(a,b)} %</b></div>${bar(a,b,'Koko polku')}`));
  }else{
@@ -838,8 +1003,8 @@ function front(){
 }
 function askReset(){
  paint();
- app.append(el('div',hogPic()),el('h1','Aloitetaanko alusta?'),el('p',`Pisteet, siilin tavarat ja kaikki tehdyt oppitunnit ja kokeet poistetaan. Niitä ei saa takaisin. Peli alkaa Alku-tasolta.`));
- app.append(el('button','Ei, palaa takaisin','go',front),el('button','Kyllä, poista ja aloita alusta','wide',()=>{S=fresh();begin(0)}));
+ app.append(el('div',hogPic()),el('h1','Aloitetaanko alusta?'),el('p',`Pisteet, siilin tavarat ja kaikki tehdyt oppitunnit ja kokeet poistetaan. Niitä ei saa takaisin. Peli alkaa Alku-tasolta. Omat sanalistat säilyvät.`));
+ app.append(el('button','Ei, palaa takaisin','go',front),el('button','Kyllä, poista ja aloita alusta','wide',()=>{const ls=S.lists.map(l=>({...l,done:[],ex:0,paid:[]}));S={...fresh(),lists:ls};begin(0)}));
  app.append(el('p','<small>Jos haluat vain vaihtaa vaikeutta, valitse etusivulta Valitse taso. Silloin mitään ei katoa.</small>'));
 }
 const back=(t,f)=>{const d=el('div','','row');d.append(el('button','‹ '+t,'plain',f));return d};
@@ -859,7 +1024,10 @@ function home(){
  const u=unit(S.u),c=cls(u.p),g=groupOf(u),gi=GR[u.p].indexOf(g);
  const top=back('Etusivu',front);top.append(el('button',`Kauppa: ${pts(cash())}`,'plain',shop));app.append(top);
  app.append(el('h1',c.n),el('div',`<div class="row stat"><span>Osio ${gi+1}/${GR[u.p].length}</span><span>${classPct(u.p)} %</span></div>${bar(doneIn(u.p),sizeIn(u.p),c.n)}`));
- const ol=el('ol','','trail');let cur=-1;
+ const ol=el('ol','','trail'),gm=gramOf(g);let cur=-1;
+ // Omista listoista ehdotetaan ensimmäistä, jonka koetta ei ole vielä läpäisty
+ const mine=suggested()[0];
+ if(mine){const li=el('li','','stop'),x=nextPart(mine),np=parts(mine).length;li.append(el('button',`<span class="ic">🎒</span><span>${mine.n}<br><small>Omat sanat: ${x<0?'harjoituskoe':'osa '+(x+1)+'/'+np}</small></span><span class="end">Avaa</span>`,'',()=>ownView(mine.id)));ol.append(li)}
  for(const v of g){
   const on=v===u,ok=isOpen(v),li=el('li','','stop'+(on?' on':'')+(ok?'':' off'));
   const b=el('button',`<span class="ic">${v.i}</span><span>${v.n}</span><span class="end">${full(v)?'Valmis':ok?cnt(v)+'/4':'Lukossa'}</span>`,'',()=>{S.u=v.k;save();home()});b.disabled=!ok||on;li.append(b);
@@ -873,6 +1041,7 @@ function home(){
    li.append(st);
   }
   ol.append(li);
+  if(gm&&v===g[0]){const op=full(v)||passed(g),n=S.gr[gm.k]||0,li=el('li','','stop'+(op?'':' off')),b=el('button',`<span class="ic">🔤</span><span>Kielioppi<br><small>${gm.t}</small></span><span class="end">${n?'Tehty':op?'Auki':'Lukossa'}</span>`,'',()=>gram(gm.k));b.disabled=!op;li.append(b);ol.append(li)}
  }
  const ready=g.every(full),pass=passed(g),ex=el('li','','stop'+(ready||pass?ready&&!pass&&S.story[g[0].k]?' on':'':' off'));
  const eb=el('button',`<span class="ic">📝</span><span>Koe<br><small>${pass?'Seuraavat aiheet ovat auki':'Läpäise koe, niin seuraavat aiheet aukeavat'}</small></span><span class="end">${pass?'Läpäisty':ready?'Auki':'Lukossa'}</span>`,'',()=>exam(g));
@@ -880,7 +1049,9 @@ function home(){
  const rd=!!S.story[g[0].k],can=ready||pass,ti=el('li','','stop'+(can&&!rd&&!pass?' on':can?'':' off')),tb=el('button',`<span class="ic">📖</span><span>Tarina<br><small>${T[g[0].k].t}</small></span><span class="end">${rd?'Luettu':can?'Auki':'Lukossa'}</span>`,'',()=>story(g[0].k));
  tb.disabled=!can;ti.append(tb);ol.append(ti,ex);app.append(ol);
  const nxt=g.find(v=>!full(v));
- if(cur>=0)app.append(el('button',`Jatka: ${LN[cur]}`,'go',()=>start(u.k,cur)));
+ // Kielioppia ehdotetaan ensimmäisen aiheen jälkeen, mutta sen voi ohittaa
+ if(gm&&!S.gr[gm.k]&&full(g[0])&&!passed(g)&&!cnt(g[1])&&u===g[1])app.append(el('button',`Kielioppi: ${gm.t}`,'go',()=>gram(gm.k)),el('button',`Ohita ja jatka: ${LN[cur]}`,'wide',()=>start(u.k,cur)));
+ else if(cur>=0)app.append(el('button',`Jatka: ${LN[cur]}`,'go',()=>start(u.k,cur)));
  else if(nxt)app.append(el('button',`Jatka: ${nxt.n}`,'go',()=>{S.u=nxt.k;save();home()}));
  else if(!pass&&!rd)app.append(el('button','Lue tarina','go',()=>story(g[0].k)),el('button','Tee koe','wide',()=>exam(g)));
  else if(!pass)app.append(el('button','Tee koe','go',()=>exam(g)));
@@ -889,7 +1060,7 @@ function home(){
  if(!ready&&!pass)app.append(el('button','Osaan jo nämä: tee koe heti','wide',()=>exam(g)));
  const n=Math.min(8,due().length);
  if(n)app.append(el('button',`Muistatko vielä? Kertaa ${n===1?'yksi sana':n+' sanaa'}`,'wide',review));
- app.append(el('button','Näytä kaikki aiheet','plain',()=>topics(u.p)));
+ const lk=el('div','','row');lk.style.justifyContent='space-around';lk.append(el('button','Kaikki aiheet','plain',()=>topics(u.p)),el('button','Kielioppi','plain',gramAll));app.append(lk);
 }
 function topics(p){
  paint();app.append(back('Takaisin',home),el('h1',cls(p).n+': aiheet'));
@@ -902,8 +1073,11 @@ function topics(p){
 
 // ---- Oppituntien kokoaminen
 const Q=(type,x,o)=>({type,x,...o});
+// Lauseiden kokoaminen ja kirjoittaminen alkavat vähitellen:
+// Alku: ei kumpaakaan. 3. luokka: aiheet 1–4 helppoja lauseita, aiheet 5–6 tavallisia lauseita, aiheesta 7 alkaen myös kirjoitusta.
+const stage=u=>{const i=units(u.p).indexOf(u);return u.p===0?{build:0,key:false}:u.p===3?{build:i<4?1:2,key:i>5}:{build:2,key:true}};
 function start(k,l){
- const u=unit(k),d=cls(u.p).d,w=u.w,s=mix(u.s),m=mix(w),g=mix(u.g);let q;
+ const u=unit(k),d=cls(u.p).d,w=u.w,s=mix(u.s),m=mix(w),g=mix(u.g),st=stage(u),ss={pool:u.s};let q;
  if(l<2){
   const [a,b,c]=l?w.slice(3):w,know=l?w:w.slice(0,3),abc=[a,b,c],n=l?4:3,f=d>1;
   if(d<3)q=[Q('teach',a),Q('teach',b),Q('pic',a,{n:2,pool:[a,b],f}),Q('pic',b,{n:2,pool:[a,b],f}),Q('teach',c),Q('pic',c,{n:3,pool:know,f})];
@@ -912,17 +1086,22 @@ function start(k,l){
   if(d>1&&d<4)q.push(Q('word',a,{n,pool:know}),Q('word',c,{n,pool:know}));
   if(d===3)q.push(Q('type',b));
   if(d>3)q.push(...mix(abc).map(x=>Q('type',x)),Q('dict',c));
+ }else if(l===2&&st.build===0){
+  const [a,b,c]=s;
+  q=[Q('say',a),Q('say',b),Q('sent',a,{pool:[a,b]}),Q('sent',b,{pool:[a,b]}),Q('word',m[0],{n:3}),Q('say',c),Q('sent',c,ss),{type:'pairs',n:4},Q('sent',a,ss)];
+ }else if(l===2&&st.build===1){
+  q=[{type:'pairs',n:4},Q('say',s[0]),Q('build',s[0],{easy:1}),Q('gap',g[0]),Q('say',s[1]),Q('build',s[1],{easy:1}),Q('word',m[0]),Q('sent',s[2],ss),Q('gap',g[1])];
  }else if(l===2){
   q=[{type:'pairs',n:d<2?4:6},Q('word',m[0]),Q('build',s[0]),...g.slice(0,1).map(x=>Q('gap',x)),Q(d>3?'hear':'build',s[1]),Q(d>2?'hear':'build',s[2]),...g.slice(1).map(x=>Q('gap',x))];
   if(d<3)q.push(Q('word',m[1]));
   if(d>4)q.push(Q('dict',s[0]));
  }else{
-  q=[Q('listen',m[0]),Q('word',m[1]),Q('build',s[0]),Q('listen',m[2]),...g.slice(0,1).map(x=>Q('gap',x)),Q('word',m[3]),Q(d<2?'build':'hear',s[1])];
-  if(d>1)q.push(Q('type',m[4]));
+  q=[Q('listen',m[0]),Q('word',m[1]),Q(st.build?'build':'sent',s[0],st.build===1?{easy:1}:st.build?{}:ss),Q('listen',m[2]),...g.slice(0,1).map(x=>Q('gap',x)),Q('word',m[3]),Q(st.build<2?'sent':'hear',s[1],ss)];
+  if(d>1)q.push(Q(st.key?'type':'word',m[4]));
   if(d>2)q.push(Q('dict',m[5]),Q('type',m[0]));
   if(d>3)q.push(Q('gap',g[1]),Q('type',m[2]));
   if(d>4)q.push(Q('dict',s[2]));
-  q.push({type:'pairs',n:6});
+  q.push({type:'pairs',n:st.build?6:4});
  }
  // Oppitunti alkaa enintään kahdella vanhalla sanalla, joiden kertaus on ajankohtainen
  const old=due().filter(x=>!w.some(y=>y[0]===x)).slice(0,2).map(x=>ask(x,S.mem[x].b===1?'listen':'word'));
@@ -936,12 +1115,12 @@ function practice(only){
 // Koe: tehtäviä tasaisesti ryhmän kaikista aiheista. Läpi pääsee, kun vähintään 80 % on oikein.
 const need=n=>Math.ceil(n*.8);
 function exam(g){
- const d=cls(g[0].p).d;
+ const d=cls(g[0].p).d,st=stage(g[0]),sp=g.flatMap(u=>u.s);
  // Vuorotellen eri aiheista, jotta kaikki tulevat mukaan
  const deal=f=>{const a=mix(g).map(u=>mix(u[f]).map(x=>({x,pool:u.w}))),o=[];while(a.some(b=>b.length))for(const b of a)if(b.length)o.push(b.pop());return o};
  const w=deal('w'),s=deal('s'),k=deal('g'),T=(src,type,n)=>src.splice(0,n).map(o=>({type,...o}));
  const plan={1:[4,4,0,2,0,0,0],2:[4,2,2,2,0,1,0],3:[3,2,3,1,1,2,0],4:[2,1,3,1,1,3,1],5:[2,0,3,1,1,3,1]}[d];
- const q=[...T(w,'word',plan[0]),...T(w,'listen',plan[1]),...T(k,'gap',plan[2]),...T(s,'build',plan[3]),...T(s,'hear',plan[4]),...T(w,'type',plan[5]),...T(w,'dict',plan[6]),...(d>4?T(s,'dict',1):[])];
+ const q=[...T(w,'word',plan[0]),...T(w,'listen',plan[1]),...T(k,'gap',plan[2]),...T(s,st.build?'build':'sent',plan[3]).map(o=>({...o,pool:sp,easy:st.build===1})),...T(s,'hear',plan[4]),...T(w,st.key?'type':'word',plan[5]),...T(w,'dict',plan[6]),...(d>4?T(s,'dict',1):[])];
  L={v:6,test:'exam',g:ek(g),ws:[],good:0,bad:[],i:0,miss:0,q:mix(q)};show();
 }
 function levelQ(ci){
@@ -962,6 +1141,13 @@ function show(){
  if(L.test)app.append(el('p',ex?`Koe: tehtävä ${L.i+1}/${L.q.length}`:'Tasotesti','stat'));
  const fb=el('p','&nbsp;');fb.setAttribute('aria-live','polite');
  const next=el('button','Jatka ➜','go',()=>{L.i++;show()});next.hidden=true;
+ // Odotetaan vähintään sekunti ja kunnes ääntäminen on loppunut, kuitenkin enintään neljä sekuntia
+ const me=L,at=L.i;
+ const auto=()=>{const t0=Date.now(),tick=()=>{
+  if(L!==me||L.i!==at)return;
+  const t=Date.now()-t0;let talk=false;try{talk=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+  if(t<1000||talk&&t<4000)setTimeout(tick,150);else{L.i++;show()}
+ };setTimeout(tick,300)};
  let failed=false,tries=0;
  const isWord=x&&!Array.isArray(x[2]);
  // Kokeessa valintatehtävissä on yksi yritys, kirjoitus- ja lausetehtävissä kaksi
@@ -977,6 +1163,7 @@ function show(){
    if(!q.again&&q.type!=='pairs')L.q.push({...q,again:true})}
  };
  const right=()=>{
+  auto();
   if(ex){L.good++;fb.textContent='Oikein! 🎉';next.hidden=false;return}
   if(q.rev&&!failed&&!q.again){recall(x);save()}
   fb.textContent=['Hienoa! 🎉','Loistavaa! 🌟','Juuri noin! 👏'][Math.random()*3|0];next.hidden=false;
@@ -991,20 +1178,28 @@ function show(){
    const b=el('button',html,'',()=>{
     if(!next.hidden)return;
     if(L.test){
-     if(good){b.className='ok';L.good++;fb.textContent='Oikein! 🎉'}
+     if(good){b.className='ok';L.good++;fb.textContent='Oikein! 🎉';auto()}
      else{b.className='bad';miss();fb.textContent='Ei se mitään, jatketaan!';[...g.children][opts.findIndex(o=>o[1])].className='ok'}
      say(sayIt);next.hidden=false;
     }else if(good){b.className='ok';say(sayIt);right()}
-    else{b.className='bad';b.disabled=true;wrong()}
+    else{b.className='bad';b.disabled=true;wrong(q.hint)}
    });
    if(good)b.dataset.good=1;g.append(b);
   }
   app.append(g);
  };
- const some=()=>mix([x,...mix((q.pool||L.ws).filter(a=>a[0]!==x[0])).slice(0,(q.n||4)-1)]);
+ const some=()=>mix([x,...mix((q.pool||L.ws).filter(a=>a[0]!==x[0]&&a[1]!==x[1])).slice(0,(q.n||4)-1)]);
  if(q.type==='teach'){
   h('Uusi sana!');app.append(el('span',x[2],'big'),el('h1',`<span lang="en">${x[0]}</span>`),el('p',x[1]));speaker(x[0]);
   fb.textContent='Kuuntele ja sano ääneen!';next.hidden=false;say(x[0]);
+ }
+ if(q.type==='say'){
+  h('Uusi lause!');app.append(el('p',`<b lang="en" style="font-size:26px;line-height:1.25">${x[0]}</b>`),el('p',x[1]));speaker(x[0]);
+  fb.textContent='Kuuntele ja sano ääneen!';next.hidden=false;say(x[0]);
+ }
+ if(q.type==='sent'){
+  h('Mitä tämä tarkoittaa?');app.append(el('p',`<b lang="en" style="font-size:26px;line-height:1.25">${x[0]}</b>`));speaker(x[0]);say(x[0]);
+  choices(mix([x,...mix(q.pool.filter(o=>o[0]!==x[0])).slice(0,2)]).map(o=>[o[1],o[0]===x[0]]),'list',x[0]);
  }
  if(q.type==='pic'){
   h(`Mikä kuva on <b lang="en">${x[0]}</b>?`);speaker(x[0]);say(x[0]);
@@ -1012,9 +1207,16 @@ function show(){
  }
  if(q.type==='listen'){h('Kuuntele ja valitse');speaker(x[0]);say(x[0]);choices(some().map(o=>[`<span class="big">${o[2]}</span>${o[1]}`,o[0]===x[0]]),'grid',x[0])}
  if(q.type==='word'){h(`Mikä on englanniksi <b>${x[1]}</b>?`);app.append(el('span',x[2],'big'));choices(some().map(o=>[o[0],o[0]===x[0]]),'grid',x[0])}
+ if(q.type==='rule'){
+  const g=GRAM.find(g=>g.k===L.gram),eg=el('div','','eg');
+  app.append(el('h1',g.t),el('p',g.r,'rule'));
+  for(const [en,fi] of g.e)eg.append(el('button',`<span aria-hidden="true">🔊</span><span><span lang="en">${en}</span><br><small>${fi}</small></span>`,'',()=>say(en.replace(/<[^>]+>/g,''))));
+  app.append(eg);next.textContent='Harjoitellaan';next.hidden=false;
+ }
+ if(q.type==='right'){h('Kumpi on oikein?');app.append(el('p',x[1]));choices(mix([[x[2][0],true],[x[2][1],false]]),'list',x[0])}
  if(q.type==='gap'){
   h('Mikä sana puuttuu?');app.append(el('p',`<b lang="en" style="font-size:24px">${x[0]}</b><br>${x[1]}`));
-  choices(mix(x[2].map((o,i)=>[o,!i])),x[2].length>2&&!L.test?'lv':'grid',x[0].replace('___',x[2][0]));
+  choices(mix(x[2].map((o,i)=>[o,!i])),x[2].some(o=>o.length>9)?'list':x[2].length>2&&!L.test?'lv':'grid',x[0].replace('___',x[2][0]));
  }
  if(q.type==='type'||q.type==='dict'){
   if(q.type==='type'){h(`Kirjoita englanniksi: <b>${x[1]}</b>`);app.append(el('span',x[2],'big'))}
@@ -1025,7 +1227,7 @@ function show(){
   const check=el('button','Tarkista','go');f.append(inp,check);
   const hint=n=>isWord?x[0].slice(0,n)+' _'.repeat(Math.max(0,x[0].length-n)):x[0].split(' ').slice(0,n*2).join(' ')+' …';
   f.onsubmit=e=>{e.preventDefault();if(!next.hidden)return;const v=norm(inp.value);if(!v)return;
-   if(v===norm(x[0])){inp.className='ok';inp.readOnly=true;check.hidden=true;say(x[0]);right()}
+   if(v===norm(x[0])||x[0].split('/').some(t=>v===norm(t))){inp.className='ok';inp.readOnly=true;check.hidden=true;say(x[0]);right()}
    else if(ex)examWrong(()=>{inp.className='bad';inp.readOnly=true;check.hidden=true});
    else{const n=tries+1;wrong(n>=4?`Oikea vastaus on: ${x[0]}. Kirjoita se vielä!`:`Melkein! Vihje: ${hint(n)}`)}};
   app.append(f);
@@ -1046,14 +1248,16 @@ function show(){
  if(q.type==='build'||q.type==='hear'){
   if(q.type==='build')h(`Sano englanniksi:<br>“${x[1]}”`);else{h('Kuuntele ja kokoa lause');speaker(x[0]);say(x[0])}
   const out=el('div','','words line'),bank=el('div','','words'),target=x[0].split(' ');
-  const extra=x[2]||mix(['is','you','a','my','the','red','like'].filter(w=>!target.includes(w))).slice(0,2);
+  const extra=q.easy?[]:x[2]||mix(['is','you','a','my','the','red','like'].filter(w=>!target.includes(w))).slice(0,2);
   const check=el('button','Tarkista','go',()=>{
    const got=[...out.children].map(b=>b.textContent).join(' ');if(!got)return;
    if(got===x[0]){check.hidden=true;[...out.children].forEach(b=>{b.className='ok';b.disabled=true});[...bank.children].forEach(b=>b.disabled=true);say(x[0]);right()}
    else if(ex)examWrong(()=>{check.hidden=true;[...out.children,...bank.children].forEach(b=>b.disabled=true)});
    else wrong(tries>=2?`Oikea vastaus: ${x[0]}. Kokoa se vielä!`:'');
   });
-  for(const w of mix([...target,...extra])){const b=el('button',w,'',()=>{(b.parentNode===bank?out:bank).append(b);if(q.type==='build')say(w)});bank.append(b)}
+  // Helpossa lauseessa ensimmäinen sana on valmiina eikä ylimääräisiä sanoja ole
+  if(q.easy){const b=el('button',target[0],'ok');b.disabled=true;out.append(b)}
+  for(const w of mix([...target.slice(q.easy?1:0),...extra])){const b=el('button',w,'',()=>{(b.parentNode===bank?out:bank).append(b);if(q.type==='build')say(w)});bank.append(b)}
   app.append(out,bank,check);
  }
  if(q.rev&&!L.rev&&!q.again)app.insertBefore(el('p','Muistatko vielä tämän?','stat'),app.children[1]);
@@ -1079,6 +1283,8 @@ function end(){
   app.innerHTML=`${view(S.wear,i)}<h1><span lang="en">Thank you!</span></h1><p>Siili sai uuden tavaran: <b>${i.fi}</b>, <b lang="en">${i.en}</b>.</p>`;
   say(`Thank you! I love my ${i.en}.`,1.3);app.append(el('button','Takaisin kauppaan','go',shop),el('button','Jatka peliä','wide',home));return;
  }
+ if(L.gram)return endGram();
+ if(L.own)return endOwnLesson();
  if(L.rev||L.prac){
   const n=L.n,ok=n-(L.m1||0);const rev=L.rev,xp=rev?3:1;reward(xp);save();paint();
   app.innerHTML=`${hogPic()}<h1>${rev?'Kerrattu!':'Hyvin harjoiteltu!'}</h1><p>${rev?`Muistit heti ${ok}/${n}. `:''}+${pts(xp)}</p>${rev?'<p><small>Muistamasi sanat tulevat takaisin myöhemmin ja muut jo huomenna.</small></p>':''}`;
@@ -1099,6 +1305,7 @@ function endTest(){
   app.innerHTML=`${hogPic()}<h1>Sinulle sopii ${c.n}</h1><p>${c.t}</p>`;
   app.append(el('button','Aloita tästä','go',()=>begin(c.p)),el('button','Valitse itse','wide',levels));return;
  }
+ if(L.own)return endOwnExam();
  const {good,bad,q}=L,n=q.length,g=GR[C.find(c=>GR[c.p].some(g=>ek(g)===L.g)).p].find(g=>ek(g)===L.g),first=!passed(g),p=g[0].p;
  if(good>=need(n)){
   for(const u of g)LN.forEach((_,l)=>{S.done[id(u,l)]=S.done[id(u,l)]||1});
